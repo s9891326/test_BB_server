@@ -1,0 +1,65 @@
+syntax = "proto3";
+import "header.proto";
+import "client_admin_payment.proto";
+import "client_admin_site.proto";
+
+option go_package = "./platform_proto";
+
+service ThirdPartyPayService {
+  // GET api/user/payment/deposit/record/list 存款清單列表 回傳會隱藏id
+  rpc DepositList(FrontDepositListReq) returns (AdminDepositListResp);
+
+  // GET api/user/payment/channel/list 取得入金渠道列表
+  rpc PaymentChannelList(Empty) returns (AdminPaymentChannelListResp);
+
+  // POST api/user/third-party-pay/order/create 創建訂單 (5003)
+  rpc ThirdPartyPayCreateOrder(FrontThirdPartyPayCreateOrderReq) returns (FrontThirdPartyPayCreateOrderResp);
+
+  // POST api/user/third-party-pay/order/query 查詢訂單
+  rpc ThirdPartyPayQueryOrder(AdminDepositQueryReq) returns (AdminDepositQueryResp);
+
+  // POST api/user/third-party-pay/fiqh/order/callback Fiqh第三方回調API
+  rpc ThirdPartyPayFiqhCallback(FrontThirdPartyPayFiqhCallbackReq) returns (EmptyStr);
+}
+
+message FrontDepositListReq {
+  int64 start_at = 1;         // 查詢開始時間 unix timestamp
+  int64 end_at = 2;           // 查詢結束時間 unix timestamp
+  OrderStatus status = 4;     // 訂單狀態（0:全部 1:未完成 2:已完成）
+}
+
+/*
+Sanhuohuo支付 金額區間：30,50,100,200,300,500,1000,2000
+message FrontThirdPartyPayCreateOrderReq {
+  int32 channel_id = 1;
+  string amount = 2;
+}
+
+
+Fiqh支付 金額範圍: 200 - 2000
+message FrontThirdPartyPayCreateOrderReq {
+  int32 channel_id = 1;
+  string amount = 2;
+}
+*/
+
+message FrontThirdPartyPayCreateOrderReq {
+  int32 channel_id = 1;
+  string amount = 2;
+}
+
+message FrontThirdPartyPayCreateOrderResp {
+  Response data = 1;
+  string order_id = 2;     // 訂單ID
+  string pay_url = 3;      // 支付URL
+}
+
+message FrontThirdPartyPayFiqhCallbackReq {
+  string amount = 1;           // 訂單金額，單位為元
+  string currency = 2;         // 幣種（例如：INR）
+  string merchantId = 3;       // 商家號
+  string merchantOrderNo = 4;  // 商家訂單編號
+  string platformOrderNo = 5;  // 平台訂單編號
+  string status = 6;           // 訂單狀態（0：儲值中，1：儲值成功，-1：取消）
+  string type = 7;             // 訂單類型（1：支付，2：代付）
+}

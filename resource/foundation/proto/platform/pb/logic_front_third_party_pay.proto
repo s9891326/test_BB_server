@@ -1,0 +1,37 @@
+syntax = "proto3";
+import "header.proto";
+import "logic_header.proto";
+import "client_front_third_party_pay.proto";
+import "client_admin_payment.proto";
+import "client_admin_site.proto";
+
+option go_package = "./platform_proto";
+
+service LogicThirdPartyPayService {
+  rpc DepositList(LogicFrontDepositListReq) returns (AdminDepositListResp);
+  rpc PaymentChannelList(LogicFrontEmptyReq) returns (AdminPaymentChannelListResp);
+  rpc ThirdPartyPayCreateOrder(LogicThirdPartyPayCreateOrderReq) returns (FrontThirdPartyPayCreateOrderResp);
+  rpc ThirdPartyPayQueryOrder(LogicThirdPartyPayQueryOrderReq) returns (AdminDepositQueryResp);
+  rpc ThirdPartyPayFiqhCallback(LogicFrontThirdPartyPayFiqhCallbackReq) returns (EmptyStr);
+}
+
+message LogicFrontDepositListReq {
+  MemberBasic member_basic = 1;
+  FrontDepositListReq req = 2;
+}
+
+message LogicThirdPartyPayCreateOrderReq {
+  MemberBasic member_basic = 1;
+  string client_ip = 2;
+  FrontThirdPartyPayCreateOrderReq req = 3;
+}
+
+message LogicThirdPartyPayQueryOrderReq {
+  MemberBasic member_basic = 1;
+  AdminDepositQueryReq req = 2;
+}
+
+message LogicFrontThirdPartyPayFiqhCallbackReq {
+  MemberBasic member_basic = 1;
+  FrontThirdPartyPayFiqhCallbackReq req = 2;
+}

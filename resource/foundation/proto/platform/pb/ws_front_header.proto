@@ -1,0 +1,207 @@
+syntax = "proto3";
+import "header.proto";
+import "error_code.proto";
+
+option go_package = "./platform_proto";
+
+
+/*
+    完成連線到創建遊戲到開始遊戲流程
+    revc CMD_PVP_PROGRESS_LIST 收到遊戲列表
+    send CMD_PVP_MATCH_CREATE 創建遊戲
+    revc CMD_PVP_MATCH_WATCH 收到房間遊戲資訊更新 
+    cond 有人加入座位或房間資訊更新 revc CMD_PVP_MATCH_WATCH
+    cond 人數滿
+    revc CMD_PVP_MATCH_FRAME
+    cond 遊戲結束
+    revc CMD_PVP_PROGRESS_LIST 收到遊戲列表
+
+    完成連線到創建遊戲到開始遊戲流程
+    revc CMD_PVP_PROGRESS_LIST
+    send CMD_PVP_MATCH_WATCH
+    revc CMD_PVP_MATCH_WATCH
+    send CMD_PVP_MATCH_SIT_DOWN
+    cond 有人加入座位或房間資訊更新 revc CMD_PVP_MATCH_WATCH
+    cond 人數滿
+    revc CMD_PVP_MATCH_FRAME
+    cond 遊戲結束
+    revc CMD_PVP_PROGRESS_LIST 收到遊戲列表
+
+    遊戲進行到一半段開重
+    revc CMD_PVP_MATCH_WATCH
+    revc CMD_PVP_MATCH_FRAME
+    cond 遊戲結束
+    revc CMD_PVP_PROGRESS_LIST 收到遊戲列表
+*/
+enum FrontWsCmd {
+    CMD_ZERO = 0; // 未定義
+    CMD_ERROR = 1;   // 錯誤
+    CMD_HEADER_ERROR = 2; // Header 錯誤
+    CMD_MESSAGE_LEN_ZERO = 3; // Message 錯誤
+    CMD_DISCONNECT = 10; // 中斷連線
+    CMD_LOGOUT = 11; // 登出
+    CMD_PING = 12; // 心跳
+
+    CMD_HEADER_UPDATE = 20; // 更新Header
+    CMD_ONLINE_NUMBER = 21; // 在線人數
+    CMD_BOX_NEW_OPEN = 22; // 開寶箱
+    CMD_BOX_MOST_VALUABLE = 23; // 最有價值的寶箱
+    CMD_BOX_OPEN_QUEUE = 24; // 登入時 會先給當前的箱子狀態
+    CMD_HEADER_UPDATE_LEVEL=25;
+    CMD_THIRD_PARTY_PAY = 26; // 第三方儲值成功(上分成功)
+    CMD_NEW_NOTIFICATION = 27; // 新訊息
+
+    CMD_PVP = 50; // PVP
+    CMD_PVP_PROGRESS_LIST = 51; // PVP 列表
+    CMD_PVP_PROGRESS_LIST_DEL = 52; // 刪除的pvp資訊
+    CMD_PVP_PROGRESS_LIST_UPSERT = 53; // 新增或更新單個pvp資訊
+    CMD_PVP_PROGRESS_IN = 54; // 連線時 如果玩家參與某個PVP 會傳送該PVP房間的uuid
+    CMD_PVP_MATCH_CREATE = 70; // PVP 創建對戰
+    CMD_PVP_MATCH_CANCEL = 72; // PVP 取消對戰
+    CMD_PVP_MATCH_SIT_DOWN = 73; // PVP 加入對戰
+    CMD_PVP_MATCH_WATCH = 74; // PVP 觀戰
+    CMD_PVP_MATCH_FRAME = 75; // PVP 幀資訊
+}
+
+enum PvpFrameStage {
+    PVP_FRAME_STATE_ZERO = 0; // 無狀態
+    PVP_FRAME_STATE_WAITING = 1; // 等待中
+    PVP_FRAME_STATE_PLAYING = 2; // 開始遊戲
+    PVP_FRAME_STATE_OPENING = 3; // 開箱中
+    PVP_FRAME_STATE_END = 4; // 結束
+}
+
+// PVP 規格資訊
+message PvPSpec {
+    repeated string spec_box_uuids = 1; // 盒子uuid
+    PvPWinCondition win_condition = 3; // 贏的條件
+    PvpParticipantMode player_num_mod = 4; // 座位數量
+    bool np_enabled = 5; // 是否啟用AI加入規則
+}
+
+// PVP 匹配資訊
+message PvPMatch {
+    PvPSpec spec = 1; // pvp 資訊
+    string currency = 2; // 貨幣
+    string total_cost = 3; // decimal 總費用
+    map<int32,PvpMemberAvatar>  seat = 4; // 席位
+    PvpFrameStage stage = 5; // 階段
+    string room_uuid = 6; // 房間uuid
+}
+
+message PvpMemberAvatar{
+    string avatar_url = 2; // 會員頭像
+    string name = 3; // 會員名稱
+    repeated string history_skin_uuid = 4; // 該席位開物歷程
+}
+
+message CMD_LOGOUT_REQ {}
+// CMD_LOGOUT_RESP 一般送出登出CMD會直接斷線 如果收到 CMD_LOGOUT_RESP 則代表由server端來進行斷線 例如token到期
+message CMD_LOGOUT_RESP {
+    string logout_msg=1;
+}
+// 主辦人取消對戰 玩家離開對戰 同一個CMD 請求也是空的
+message CMD_PVP_MATCH_CANCEL_REQ {}
+
+
+// PVP 匹配列表 連線後會給一次 之後會是增量更新 CMD_PVP_PROGRESS_LIST_DEL CMD_PVP_PROGRESS_LIST_UPSERT
+message CMD_PVP_PROGRESS_LIST_RESP {
+    // map<uuid, PvPMatch>
+    map<string, PvPMatch> matchs = 1;
+}
+
+// PVP 匹配列表 結束或取消
+message CMD_PVP_PROGRESS_LIST_DEL_RESP {
+    string uuid = 1; // pvp uuid
+}
+// PVP 匹配列表 新增或更新
+message CMD_PVP_PROGRESS_LIST_UPSERT_RESP {
+    string uuid = 1; // pvp uuid
+    PvPMatch match = 2; // pvp 資訊
+}
+
+// PVP 創建對戰
+message CMD_PVP_MATCH_CREATE_REQ {
+    PvPSpec spec = 1; // pvp 資訊
+}
+
+// 若成功 房間內會廣播一次 CMD_PVP_PROGRESS_LIST_UPSERT_RESP 來更新房間內資訊
+message CMD_PVP_MATCH_SIT_DOWN_REQ {
+    int32 seat_id = 1; // 房間內座位號碼 加入位置的 [1,2,3,4] 
+}
+
+message CMD_PVP_MATCH_WATCH_REQ {
+    string uuid = 1; // pvp uuid
+}
+message CMD_PVP_MATCH_WATCH_RESP {
+    PvPMatch match = 1;
+}
+
+
+message CMD_PVP_MATCH_FRAME_RESP {
+    PvpFrameStage stage = 1; // 階段
+    int32 open_idx = 2; // 開箱的 index
+    // map<seat_id, skin_uuid> seat id =[1,2,3,4]
+    map<int32,string> seat_skin_uuid = 3; // 座位開到什麼 skin 用 index 匹配座位
+    // map<seat_id, decimal value> seat id =[1,2,3,4]
+    map<int32,string> seat_total_value = 4; // 每個座位 當前總價值
+}
+
+message CMD_ERROR_RESP {
+    ErrorCode error_code = 1; // 錯誤碼
+    string error_msg = 2; // 錯誤訊息
+    FrontWsCmd error_cmd = 3; // 錯誤指令碼
+}
+// 
+message CMD_HEADER_UPDATE_RESP {
+    CurrencyWallet currency_wallet = 1; // 各種餘額
+}
+
+message CMD_HEADER_UPDATE_LEVEL_RESP {
+    int32 level = 1; // 等級
+    int64 level_exp = 2; // 經驗值 
+    int64 level_exp_next = 3; // 距離下一級
+}
+
+
+
+message CMD_ONLINE_NUMBER_RESP {
+    int32 online_number = 1;
+}
+
+message BoxInfo {
+    string box_uuid = 1;// 開啟哪個箱子
+    string skin_uuid = 2; // 開到的 skin uuid
+    string member_uuid = 5; // 要用於連結至開箱會員的uuid
+    double price = 6; // 目前該欄位需求上用不到 只是先傳 前端斟酌顯示 使用float 因為價值比較並不需要decimal的精確性
+}
+
+message CMD_BOX_NEW_OPEN_RESP {
+    repeated BoxInfo box = 1;
+}
+
+message CMD_BOX_MOST_VALUABLE_RESP {
+    repeated BoxInfo box = 1;
+}
+
+message CMD_BOX_OPEN_QUEUE_RESP {
+    CMD_BOX_NEW_OPEN_RESP new_open=1;
+    CMD_BOX_MOST_VALUABLE_RESP most_valuable=2;
+}
+
+message CMD_THIRD_PARTY_PAY_RESP {
+  BoolEnum success = 1;
+}
+
+message CMD_NEW_NOTIFICATION_RESP {
+    message CMD_NEW_NOTIFICATION_RESP_ITEM {
+        string title = 1;
+        bool readed = 2;
+    }
+    repeated CMD_NEW_NOTIFICATION_RESP_ITEM items = 1;
+}
+
+
+message CMD_PVP_PROGRESS_IN_RESP {
+    string room_uuid = 1; // 
+}

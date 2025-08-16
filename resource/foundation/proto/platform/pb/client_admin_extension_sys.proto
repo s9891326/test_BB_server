@@ -1,0 +1,136 @@
+syntax = "proto3";
+import "header.proto";
+
+option go_package = "./platform_proto";
+
+service AdminExtensionSystemService {
+  // GET api/admin/daily/box/list  取得每日箱子清單
+  rpc DailyBoxList(EmptyReq) returns (AdminDailyBoxListResp);
+
+  // POST api/admin/daily/box/create  創建每日箱子
+  rpc DailyBoxCreate(AdminDailyBoxCreateReq) returns (Empty);
+
+  // POST api/admin/daily/box/change  編輯每日箱子
+  rpc DailyBoxChange(AdminDailyBoxChangeReq) returns (Empty);
+
+  // POST api/admin/daily/box/delete 刪除每日箱子
+  rpc DailyBoxDelete(IdReq) returns (Empty);
+
+  // GET api/admin/pvp/recommend/blind-box/list 取得PVP推薦盲盒列表
+  rpc PvpRecommendBlindBoxList(EmptyReq) returns (AdminPvpRecommendBlindBoxListResp);
+
+  // POST api/admin/pvp/recommend/blind-box/create 創建PVP推薦盲盒
+  rpc PvpRecommendBlindBoxCreate(AdminPvpRecommendBlindBoxCreateReq) returns (Empty);
+
+  // POST api/admin/pvp/recommend/blind-box/change 編輯PVP推薦盲盒
+  rpc PvpRecommendBlindBoxChange(AdminPvpRecommendBlindBoxChangeReq) returns (Empty);
+
+  // POST api/admin/pvp/recommend/blind-box/delete 刪除PVP推薦盲盒
+  rpc PvpRecommendBlindBoxDelete(IdReq) returns (Empty);
+
+  // GET api/admin/pvp/result/list 取得PVP列表
+  rpc PvpResultList(AdminPvpResultListReq) returns (AdminPvpResultListResp);
+
+  // GET api/admin/pvp/result/detail 取得PVP詳情
+  rpc PvpResultDetail(IdReq) returns (AdminPvpResultDetailResp);
+}
+
+message AdminDailyBoxListResp {
+  message DailyBox {
+    int32 id = 1;
+    int32 level = 2;             // 等級
+    int32 blind_box_number = 3;  // 盲盒編號
+  }
+  Response data = 1;
+  repeated DailyBox items = 2;
+}
+
+message AdminDailyBoxCreateReq {
+  int32 level = 1;         // 等級
+  int32 blind_box_id = 2;  // 盲盒ID
+}
+
+message AdminDailyBoxChangeReq {
+  int32 id = 1;
+  int32 level = 2;         // 等級
+  int32 blind_box_id = 3;  // 盲盒編號
+}
+
+message AdminPvpRecommendBlindBoxListResp {
+  message BlindBox {
+    int32 id = 1;        // 盲盒ID
+    int32 number = 2;    // 盲盒編號
+    int32 quantity = 3;  // 盲盒數量
+  }
+  message RecommendBlindBox {
+    int32 id = 1;                             // PVP推薦盲盒ID
+    int32 min_amount = 2;                     // 用戶當前金額下限
+    int32 max_amount = 3;                     // 用戶當前金額上限
+    string blind_box = 4;                     // 盲盒紀錄 json字串 格式參考上方的BlindBox
+    PvPWinCondition win_condition = 5;        // 勝利條件(模式)
+    PvpParticipantMode participant_mode = 6;  // 餐與人數
+  }
+  Response data = 1;
+  repeated RecommendBlindBox items = 2;
+}
+
+message PvpRecommendBlindBox {
+  int32 id = 1;        // 盲盒ID
+  int32 quantity = 2;  // 數量
+}
+
+message AdminPvpRecommendBlindBoxCreateReq {
+  int32 min_amount = 1;                     // 用戶當前金額下限
+  int32 max_amount = 2;                     // 用戶當前金額上限
+  PvPWinCondition win_condition = 3;        // 勝利條件(模式)
+  PvpParticipantMode participant_mode = 4;  // 餐與人數
+  repeated PvpRecommendBlindBox blind_box = 5;
+}
+
+message AdminPvpRecommendBlindBoxChangeReq {
+  int32 id = 1;                             // PVP推薦盲盒ID
+  int32 min_amount = 2;                     // 用戶當前金額下限
+  int32 max_amount = 3;                     // 用戶當前金額上限
+  PvPWinCondition win_condition = 4;        // 勝利條件(模式)
+  PvpParticipantMode participant_mode = 5;  // 餐與人數
+  repeated PvpRecommendBlindBox blind_box = 6;
+}
+
+message AdminPvpResultListReq {
+  optional string search_keyword = 1;  // 用戶帳號、steam_id、number
+  int32 page = 2;                      // 當前頁碼
+  int32 page_size = 3;                 // 每頁顯示數量
+  optional int64 start_at = 4;         // 查詢開始時間 unix timestamp
+  optional int64 end_at = 5;           // 查詢結束時間 unix timestamp
+}
+
+message AdminPvpResultListResp {
+  message PvpResultList {
+    int32 id = 1;
+    string win_numbers = 2;                   // 獲勝用戶編號(用","隔開)
+    string total_amount = 3;                  // 總金額
+    PvPWinCondition win_condition = 4;        // 勝利條件(模式)
+    PvpParticipantMode participant_mode = 5;  // 餐與人數
+  }
+  Response data = 1;
+  repeated PvpResultList items = 2;
+}
+
+message AdminPvpResultDetailResp {
+  message Item {
+    string name = 1;   // 皮膚名稱
+    string price = 2;  // 皮膚價格
+  }
+  message ItemInfo {
+    string number = 1;        // 用戶編號
+    repeated Item items = 2;  // 用戶拿到的物品
+    string total_price = 3;   // 總價值
+  }
+  string participant_user = 1;        // 參與用戶編號(用","隔開)
+  PvPWinCondition win_condition = 2;  // 勝利條件(模式)
+  string total_amount = 3;            // 總金額
+  string box_list = 4;                // 箱子清單(盲盒編號)
+  repeated ItemInfo item_info = 5;    // 物品紀錄
+  string win_numbers = 6;             // 獲勝用戶編號(用","隔開)
+  int64 over_at = 7;                  // PVP結束時間 unix timestamp
+}

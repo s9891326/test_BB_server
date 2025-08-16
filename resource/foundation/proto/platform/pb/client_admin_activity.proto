@@ -1,0 +1,103 @@
+syntax = "proto3";
+import "header.proto";
+
+option go_package = "./platform_proto";
+
+service AdminActivityManagementService {
+  // GET /api/admin/activity/list  取得活動列表
+  rpc ActivityList(AdminActivityListReq) returns (AdminActivityListResp);
+
+  // GET /api/admin/activity/detail  活動詳情
+  rpc ActivityDetail(IdReq) returns (AdminActivityDetailResp);
+
+  // POST /api/admin/activity/create  新增活動列表
+  rpc ActivityCreate(AdminActivityCreateReq) returns (Empty);
+
+  // POST /api/admin/activity/change  編輯活動
+  rpc ActivityChange(AdminActivityChangeReq) returns (Empty);
+
+  // POST /api/admin/activity/close  關閉活動
+  rpc ActivityClose(IdReq) returns (Empty);
+
+  // POST /api/admin/activity/delete  刪除活動
+  rpc ActivityDelete(IdReq) returns (Empty);
+
+  // POST /api/admin/activity/sort  活動列表排序
+  rpc ActivitySort(SortReq) returns (Empty);
+}
+
+message AdminActivityListReq {
+  int32 page = 1;       // 當前頁碼
+  int32 page_size = 2;  // 每頁顯示數量
+  optional bool is_active = 3;  // 只顯示活動中活動 true: 只顯示活動中活動。不帶、false: 全顯示
+}
+
+message AdminActivityListResp {
+  message ActivityList {
+    int32 id = 1;
+    string name = 2;             // 活動名稱
+    ActivityType type = 3;       // 活動類型
+    int64 start_at = 4;          // 查詢開始時間 unix timestamp
+    int64 end_at = 5;            // 查詢開始時間 unix timestamp
+    ActivityStatus status = 6;   // 活動狀態
+    string page_tab = 7;         // 顯示活動頁
+    int32 sort = 8;              // 排序
+  }
+  Response data = 1;
+  repeated ActivityList items = 2;
+}
+
+message AdminActivityDetailResp {
+  message TopUpReward {
+    int32 id = 1;
+    int32 threshold = 2;  // 儲值門檻
+    int32 reward = 3;      // 蹭送金額
+  }
+  int32 id = 1;
+  ActivityType type = 2;                 // 活動類型
+  string name = 3;                       // 活動名稱
+  int64 start_at = 4;                    // 查詢開始時間 unix timestamp
+  int64 end_at = 5;                      // 查詢開始時間 unix timestamp
+  ActivityStatus status = 6;             // 活動狀態
+  repeated TopUpReward rewards = 7;      // 儲值獎勵列表
+  ActivityLimitType limit_type = 8;      // 次數限制類型
+  optional int32 frequency = 9;          // 限制多少次數
+  optional string code = 10;             // 活動代號(tab名稱)
+  optional string desc_cn = 11;          // 說明(中文) html
+  optional string desc_en = 12;          // 說明(英文) html
+  optional bool is_show_countdown = 13;  // 顯示倒計時
+}
+
+message TopUpReward {
+  int32 threshold = 1;  // 儲值門檻
+  int32 reward = 2;      // 蹭送金額
+}
+
+message AdminActivityCreateReq {
+  ActivityType type = 1;
+  string name = 2;
+  int64 start_at = 3;                    // 活動開始時間 unix timestamp
+  optional int64 end_at = 4;             // 活動結束時間 unix timestamp
+  repeated TopUpReward rewards = 5;      // 儲值獎勵列表
+  ActivityLimitType limit_type = 6;      // 次數限制類型
+  optional int32 frequency = 7;          // 限制多少次數
+  optional string code = 8;              // 活動代號(tab名稱)
+  optional string desc_cn = 9;           // 說明(中文) html
+  optional string desc_en = 10;          // 說明(英文) html
+  optional bool is_show_countdown = 11;  // 顯示倒計時
+}
+
+message AdminActivityChangeReq {
+  int32 id = 1;
+  ActivityType type = 2;                 // 活動類型
+  string name = 3;                       // 活動名稱
+  int64 start_at = 4;                    // 查詢開始時間 unix timestamp
+  optional int64 end_at = 5;             // 查詢開始時間 unix timestamp
+  repeated TopUpReward rewards = 6;      // 儲值獎勵列表
+  ActivityLimitType limit_type = 7;      // 次數限制類型
+  optional int32 frequency = 8;          // 限制多少次數
+  optional string code = 9;              // 活動代號(tab名稱)
+  optional string desc_cn = 10;          // 說明(中文) html
+  optional string desc_en = 11;          // 說明(英文) html
+  optional bool is_show_countdown = 12;  // 顯示倒計時
+}

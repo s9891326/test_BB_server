@@ -1,0 +1,266 @@
+syntax = "proto3";
+import "header.proto";
+
+option go_package = "./platform_proto";
+
+// 站點管理
+service AdminSiteManagementService {
+  // GET api/admin/home/banner/list 取得首頁輪播列表
+  rpc HomeBannerList(AdminHomeBannerListReq) returns (AdminHomeBannerListResp);
+
+  // POST api/admin/home/banner/create 創建首頁輪播
+  rpc HomeBannerCreate(AdminHomeBannerCreateReq) returns (Empty);
+
+  // POST api/admin/home/banner/change 更新首頁輪播
+  rpc HomeBannerChange(AdminHomeBannerChangeReq) returns (Empty);
+
+  // POST api/admin/home/banner/delete 刪除首頁輪播
+  rpc HomeBannerDelete(IdReq) returns (Empty);
+
+  // POST api/admin/home/banner/sort 更新首頁輪播排序
+  // 每次都把該頁的所有id、排好的sort傳入
+  rpc HomeBannerSort(SortReq) returns (Empty);
+
+  // GET api/admin/home/custom/list 取得首頁訂製
+  rpc HomeCustomList(AdminHomeCustomListReq) returns (AdminHomeCustomListResp);
+
+  // GET api/admin/home/custom/detail 取得首頁訂製詳情
+  rpc HomeCustomDetail(IdReq) returns (AdminHomeCustomDetailResp);
+
+  /*
+    POST api/admin/home/custom/create 創建首頁訂製
+    category: 必填說明、名稱、對應的盲盒ID(一個category對應多個盲盒ID)
+    pvp: 必填說明
+    banner: 必填說明、上傳圖片、關聯鏈接
+  */
+  rpc HomeCustomCreate(AdminHomeCustomCreateReq) returns (Empty);
+
+  // POST api/admin/home/custom/change 更新首頁訂製
+  rpc HomeCustomChange(AdminHomeCustomChangeReq) returns (Empty);
+
+  // POST api/admin/home/custom/delete 刪除首頁訂製
+  rpc HomeCustomDelete(IdReq) returns (Empty);
+
+  // POST api/admin/home/custom/sort 更新首頁訂製排序
+  // 每次都把該頁的所有id、排好的sort傳入
+  rpc HomeCustomSort(SortReq) returns (Empty);
+
+  // GET api/admin/payment/channel/list 取得入金管理列表
+  rpc PaymentChannelList(AdminPaymentChannelListReq) returns (AdminPaymentChannelListResp);
+
+  // POST api/admin/payment/channel/change 更新入金管理
+  rpc PaymentChannelChange(AdminPaymentChannelChangeReq) returns (Empty);
+
+  // POST api/admin/payment/channel/sort 更新入金管理排序
+  // 每次都把該頁的所有id、排好的sort傳入
+  rpc PaymentChannelSort(SortReq) returns (Empty);
+
+  // GET api/admin/extract/channel/list 取得提出管理列表
+  rpc ExtractChannelList(AdminExtractChannelListReq) returns (AdminExtractChannelListResp);
+
+  // POST api/admin/extract/channel/change 更新提出管理
+  rpc ExtractChannelChange(AdminExtractChannelChangeReq) returns (Empty);
+
+  // POST api/admin/extract/channel/sort 更新提出管理排序
+  // 每次都把該頁的所有id、排好的sort傳入
+  rpc ExtractChannelSort(SortReq) returns (Empty);
+
+  // GET api/admin/notify/list 取得通知列表
+  rpc NotifyList(AdminNotifyListReq) returns (AdminNotifyListResp);
+
+  // POST api/admin/notify/create 創建通知
+  rpc NotifyCreate(AdminNotifyCreateReq) returns (Empty);
+
+  // POST api/admin/notify/update 更新通知
+  rpc NotifyUpdate(AdminNotifyUpdateReq) returns (Empty);
+
+  // POST api/admin/notify/delete 刪除通知
+  rpc NotifyDelete(IdReq) returns (Empty);
+}
+
+message AdminHomeBannerListReq {
+  int32 page = 1;       // 當前頁碼
+  int32 page_size = 2;  // 每頁顯示數量
+}
+
+message AdminHomeBannerListResp {
+  message HomeBanner {
+    int32 id = 1;
+    string image_url = 2;
+    HomeBannerCategory category = 3;   // 輪播類型
+    string description = 4;            // 說明
+    string relation = 5;               // 關聯
+    int32 sort = 6;                    // 排列順序
+    optional string activity_url = 7;  // 活動頁的URL(http://domain/xxx/code)，類型是活動才有
+  }
+  Response data = 1;
+  repeated HomeBanner items = 2;
+}
+
+message AdminHomeBannerCreateReq {
+  bytes image = 1;
+  HomeBannerCategory category = 2;  // 輪播類型
+  string description = 3;           // 說明
+  optional string relation = 4;     // 廣告橫幅 => 關聯鏈接
+  optional int32 activity_id = 5;   // 活動 => 活動ID
+}
+
+message AdminHomeBannerChangeReq {
+  int32 id = 1;
+  optional bytes image = 2;
+  optional bool is_image_updated = 3;   // 照片是否有更新 true:有(image需要帶入) false: 沒有
+  HomeBannerCategory category = 4;      // 輪播類型
+  string description = 5;               // 說明
+  optional string relation = 6;         // 廣告橫幅 => 關聯鏈接
+  optional int32 activity_id = 7;       // 活動 => 活動ID
+}
+
+message AdminHomeCustomListReq {
+  int32 page = 1;       // 當前頁碼
+  int32 page_size = 2;  // 每頁顯示數量
+}
+
+message AdminHomeCustomListResp {
+  message HomeCustom {
+    int32 id = 1;
+    HomeCustomType type = 2;   // 類型
+    string name = 3;           // 名稱
+    string relation = 4;       // 關聯(category: 盲盒1,盲盒2、橫幅: 關聯鏈結、PVP: 幾個回合)
+    string description = 5;    // 說明
+    int32 sort = 6;            // 排列順序
+  }
+  Response data = 1;
+  repeated HomeCustom items = 2;
+}
+
+message AdminHomeCustomDetailResp {
+  message BlindBox {
+    int32 id = 1;      // 盲盒ID
+    int32 number = 2;  // 盲盒編號
+    string uuid = 3;   // 盲盒UUID
+    string price = 4;  // 盲盒價格
+  }
+  Response data = 1;
+  int32 id = 2;
+  HomeCustomType type = 3;          // 類型
+  string description = 4;           // 說明
+  optional string name = 5;         // category名稱
+  optional string blind_box = 6;    // category對應的盲盒 json字串 格式參考上方的BlindBox
+  optional string banner_url = 7;   // 橫幅上傳圖示
+  optional string relation = 8;     // 橫幅關聯鏈接
+}
+
+message AdminHomeCustomCreateReq {
+  message BlindBox {
+    int32 id = 1;
+  }
+  HomeCustomType type = 1;
+  string description = 2;
+  optional string name = 3;          // 類別名稱
+  repeated BlindBox blind_box = 4;   // category對應的盲盒ID(type=1(category)時再帶入)
+  optional bytes image = 5;          // 橫幅上傳圖示
+  optional string relation = 6;      // 橫幅關聯鏈接
+}
+
+message AdminHomeCustomChangeReq {
+  message BlindBox {
+    int32 id = 1;
+  }
+  int32 id = 1;
+  HomeCustomType type = 2;
+  string description = 3;
+  optional string name = 4;             // 類別名稱
+  repeated BlindBox blind_box = 5;      // category對應的盲盒ID(type=1(category)時再帶入)
+  optional bool is_image_updated = 6;   // 照片是否有更新 true:有(image需要帶入) false: 沒有
+  optional bytes image = 7;             // 橫幅上傳圖示
+  optional string relation = 8;         // 橫幅關聯鏈接
+}
+
+message AdminPaymentChannelListReq {
+  int32 page = 1;        // 當前頁碼
+  int32 page_size = 2;   // 每頁顯示數量
+  ActionType status = 3; // 0:全部 1:啟用 2:停用
+}
+
+message AdminPaymentChannelListResp {
+  message PaymentChannel {
+    int32 id = 1;
+    string name = 2;  // 名稱
+    bool enable = 3;  // 是否顯示 (true:啟用、false:停用)
+    int32 sort = 4;   // 排列順序
+  }
+  Response data = 1;
+  repeated PaymentChannel items = 2;
+}
+
+message AdminPaymentChannelChangeReq {
+  int32 id = 1;
+  bool enable = 2;  // 是否顯示 (true:啟用、false:停用)
+}
+
+message AdminExtractChannelListReq {
+  int32 page = 1;        // 當前頁碼
+  int32 page_size = 2;   // 每頁顯示數量
+}
+
+message AdminExtractChannelListResp {
+  message ExtractChannel {
+    int32 id = 1;
+    string name = 2;     // 名稱
+    bool enable = 3;     // 是否顯示 (true:啟用、false:停用)
+    int32 sort = 4;      // 排列順序
+    string balance = 5;  // 餘額
+  }
+  Response data = 1;
+  repeated ExtractChannel items = 2;
+}
+
+message AdminExtractChannelChangeReq {
+  int32 id = 1;
+  bool enable = 2;  // 是否顯示 (true:啟用、false:停用)
+}
+
+enum NotifyStatus {
+  NOTIFY_STATUS_ZERO = 0;
+  NOTIFY_STATUS_UNDONE = 1;  // 未發送
+  NOTIFY_STATUS_DONE = 2;    // 已發送
+}
+
+message AdminNotifyListReq {
+  optional string search_keyword = 1;  // 搜尋通知標題、內容
+  int32 page = 2;                      // 當前頁碼
+  int32 page_size = 3;                 // 每頁顯示數量
+  optional NotifyStatus status = 4;    // 狀態（0:全部 1:未發送 2:已發送）
+}
+
+message AdminNotifyListResp {
+  message NotifyList {
+    int64 id = 1;
+    string title = 2;         // 標題
+    string content = 3;       // 內容
+    string group_names = 4;   // 組別名稱 多個組別名稱用","隔開
+    string accounts = 5;      // 用戶帳號 多個帳號用","隔開
+    int64 at = 6;             // 發送時間
+    NotifyStatus status = 7;  // 發送狀態（0:全部 1:未發送 2:已發送）
+  }
+  Response data = 1;
+  repeated NotifyList items = 2;
+}
+
+message AdminNotifyCreateReq {
+  string title = 1;                 // 標題
+  string content = 2;               // 內容
+  repeated string group_names = 3;  // 會員組
+  repeated string accounts = 4;     // 用戶帳號
+  int64 at = 5;                     // 發送時間
+}
+
+message AdminNotifyUpdateReq {
+  string title = 1;                 // 標題
+  string content = 2;               // 內容
+  repeated string group_names = 3;  // 會員組
+  repeated string accounts = 4;     // 用戶帳號
+  int64 at = 5;                     // 發送時間
+  int32 id = 6;                     // 通知ID
+}
+

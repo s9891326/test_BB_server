@@ -1,0 +1,138 @@
+syntax = "proto3";
+import "header.proto";
+
+option go_package = "./platform_proto";
+
+service AdminLogsManagementService {
+  // GET api/admin/operation/log/list 取得行為日誌
+  rpc OperationLogList(AdminOperationLogListReq) returns (AdminOperationLogListResp);
+
+  // GET api/admin/site/log/list 取得站點日誌
+  rpc SiteLogList(AdminSiteLogListReq) returns (AdminSiteLogListResp);
+
+  // GET api/admin/member/login/list  取得會員登錄日誌
+  rpc MemberLoginList(AdminMemberLoginListReq) returns (AdminMemberLoginListResp);
+}
+
+message AdminOperationLogListReq {
+  optional string search_keyword = 1;  // 搜尋框格式: 後台帳號,行為,後台帳號,行為...
+  int32 page = 2;                      // 當前頁碼
+  int32 page_size = 3;                 // 每頁顯示數量
+  optional int64 start_at = 4;         // 查詢開始時間 unix timestamp
+  optional int64 end_at = 5;           // 查詢結束時間 unix timestamp
+}
+
+message AdminOperationLogListResp {
+  message OperationLog {
+    int32 id = 1;
+    int64 at = 2;        // 操作日誌 unix timestamp
+    string account = 3;  // 後台帳號
+    string module = 4;   // 操作的模組
+    string action = 5;   // 操作的行為
+    string request = 6;  // 輸入參數
+  }
+  Response data = 1;
+  repeated OperationLog items = 2;
+}
+
+message AdminSiteLogListReq {
+  optional string search_keyword = 1;  // 搜尋框格式: api_url,api_url...
+  int32 page = 2;                      // 當前頁碼
+  int32 page_size = 3;                 // 每頁顯示數量
+  optional int64 start_at = 4;         // 查詢開始時間 unix timestamp
+  optional int64 end_at = 5;           // 查詢結束時間 unix timestamp
+}
+
+message AdminSiteLogListResp {
+  message SiteLog {
+    int32 id = 1;
+    int64 at = 2;        // 操作日誌 unix timestamp
+    string api_url = 3;  // 操作的api url
+    string msg = 4;      // 錯誤訊息
+    string request = 5;  // 輸入參數
+  }
+  Response data = 1;
+  repeated SiteLog items = 2;
+}
+
+message AdminMemberLoginListReq {
+  optional string search_keyword = 1;  // 帳號、steam_id、number、ip
+  int32 page = 2;                      // 當前頁碼
+  int32 page_size = 3;                 // 每頁顯示數量
+  optional int64 start_at = 4;         // 查詢開始時間 unix timestamp
+  optional int64 end_at = 5;           // 查詢結束時間 unix timestamp
+}
+
+message AdminMemberLoginListResp {
+  message LoginList {
+    int32 id = 1;
+    string account = 2;   // 用戶帳號
+    string steam_id = 3;  // steam id
+    string number = 4;    // 用戶12碼ID
+    int64 at = 5;         // 用戶登錄時間
+    string ip = 6;        // 用戶登入IP
+  }
+  Response data = 1;
+  repeated LoginList items = 2;
+}
+
+// 以下是各個json格式對應
+message LogLogin {
+    int32 at = 1; // 登入時間
+    string ip = 2; // 登入IP
+    string browser = 3; // 瀏覽器
+    string device = 4; // 裝置
+    string mac_address = 5; // MAC位址
+}
+
+message LogBlocked{
+    int32 at = 1;       // 鎖定時間
+    string operator = 2; // 操作者
+    ActionType action_type = 3; // 動作（1: 鎖定 2: 解鎖）
+    string reason = 4; // 理由
+    int32 until = 5; // 直到解鎖時間
+}
+
+message LogBlacklist{
+    int32 at = 1;       // 黑名單時間
+    string operator = 2; // 操作者
+    ActionType action_type = 3; // 動作（1: 加入黑名單 2: 移除黑名單）
+    string reason = 4; // 理由
+}
+
+
+message LogBalanceOrder {
+    int32 at = 1;       // 操作時間
+    string operator = 2; // 操作者
+    string order_no = 3; // 訂單編號
+    string type = 4; // 類型
+    string amount = 5; // 金額
+    string balance = 6; // 餘額
+    string remark = 7; // 備註
+}
+
+message LogFlow {
+    int32 at = 1;       // 操作時間
+    string operator = 2; // 操作者
+    VIPAdjustActionType vip_adjust_action_type = 3; // 操作類型
+    string amount = 4; // 调整額
+}
+
+message LogTopUp {
+  int64 id = 1;
+  string channel_name = 2;  // 渠道_儲值管道
+}
+
+message LogExtractSkin {
+  int32 id = 1;
+  string skin_name = 2;   // 提取皮膚 簡中名稱
+  int32 skin_number = 3;  // 提取皮膚 編號
+  int64 at = 4;           // 提取申请时间 unix timestamp
+}
+
+message LogOpenBox {
+  int32 id = 1;
+  string blind_box_name = 2;   // 盲盒名稱 檢中名稱
+  int32 blind_box_number = 3;  // 盲盒名稱 編號
+  int64 at = 4 ;               // 開箱時間 unix timestamp
+}

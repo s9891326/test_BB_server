@@ -1,0 +1,54 @@
+syntax = "proto3";
+import "header.proto";
+import "logic_header.proto";
+import "client_admin_payment.proto";
+
+option go_package = "./platform_proto";
+
+service LogicAdminPaymentManagementService {
+  rpc DepositList (LogicAdminDepositListReq) returns (AdminDepositListResp);
+  rpc DepositQuery(LogicAdminDepositQueryReq) returns (AdminDepositQueryResp);
+
+  rpc BalanceChangeList(LogicAdminBalanceChangeListReq) returns (AdminBalanceChangeListResp);
+  rpc BalanceChangeCreate(LogicAdminBalanceChangeCreateReq) returns (Empty);
+  rpc BalanceChangeUpdate(LogicAdminBalanceChangeUpdateReq) returns (Empty);
+  rpc BalanceChangeCancel(LogicIdReq) returns (Empty);
+
+  rpc BalanceChangeReviewList(LogicAdminBalanceChangeReviewListReq) returns (AdminBalanceChangeReviewListResp);
+  rpc BalanceChangeReviewAction(LogicAdminBalanceChangeReviewActionReq) returns (Empty);
+}
+
+message LogicAdminDepositListReq {
+  AdminBasic admin_basic = 1;
+  AdminDepositListReq req = 2;
+}
+
+message LogicAdminDepositQueryReq {
+  AdminBasic admin_basic = 1;
+  AdminDepositQueryReq req = 2;
+}
+
+message LogicAdminBalanceChangeListReq {
+  AdminBasic admin_basic = 1;
+  AdminBalanceChangeListReq req = 2;
+}
+
+message LogicAdminBalanceChangeCreateReq {
+  AdminBasic admin_basic = 1;
+  AdminBalanceChangeCreateReq req = 2;
+}
+
+message LogicAdminBalanceChangeUpdateReq {
+  AdminBasic admin_basic = 1;
+  AdminBalanceChangeUpdateReq req = 2;
+}
+
+message LogicAdminBalanceChangeReviewListReq {
+  AdminBasic admin_basic = 1;
+  AdminBalanceChangeReviewListReq req = 2;
+}
+
+message LogicAdminBalanceChangeReviewActionReq {
+  AdminBasic admin_basic = 1;
+  AdminBalanceChangeReviewActionReq req = 2;
+}

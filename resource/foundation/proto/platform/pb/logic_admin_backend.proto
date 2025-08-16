@@ -1,0 +1,76 @@
+syntax = "proto3";
+import "logic_header.proto";
+import "header.proto";
+import "client_admin_backend.proto";
+
+
+option go_package = "./platform_proto";
+
+service LogicBackendManagementService {
+  rpc PermissionsGroupList(LogicPermissionsGroupListReq) returns (AdminPermissionsGroupListReqResp);
+  rpc PermissionsGroupCreate(LogicPermissionsGroupCreateReq) returns (Empty);
+  rpc PermissionsGroupDelete(LogicIdReq) returns   (Empty);
+  rpc PermissionsGroupEdit(LogicPermissionsGroupEditReq) returns (Empty);
+  rpc PermissionsGroupDetail(LogicIdReq) returns (AdminPermissionsGroupDetailResp);
+  rpc PermissionsGroupAssign(LogicPermissionsGroupAssignReq) returns (Empty);
+
+  rpc GetSiteSetting(LogicEmptyReq) returns (AdminSiteSetting);
+  rpc SetSiteSetting(LogicSiteSetting) returns (Empty);
+
+  rpc AdminList (LogicAdminListReq) returns (AdminListResp);
+  rpc AdminCreate (LogicAdminCreateReq) returns (Empty);  
+  rpc AdminDelete (LogicIdReq) returns (Empty);
+  rpc AdminPasswordReset (LogicAdminSitePasswordResetReq) returns (Empty);
+  rpc AdminPermissionsEdit (LogicAdminPermissionsEditReq) returns (Empty);
+  rpc AdminTOTPList(LogicIdReq) returns (AdminTOTPListResp);
+}
+
+message LogicPermissionsGroupListReq {
+  AdminBasic admin_basic = 1;
+  AdminPermissionsGroupListReq req = 2;
+}
+
+message LogicPermissionsGroupCreateReq {
+  AdminBasic admin_basic = 1;
+  AdminPermissionsGroupCreateReq req = 2;
+}
+
+message LogicPermissionsGroupEditReq {
+  AdminBasic admin_basic = 1;
+  AdminPermissionsGroupEditReq req = 2;
+}
+
+message LogicPermissionsGroupDetailReq {
+  AdminBasic admin_basic = 1;
+  LogicIdReq req = 2;
+}
+
+message LogicPermissionsGroupAssignReq {
+  AdminBasic admin_basic = 1;
+  AdminPermissionsGroupAssignReq req = 2;
+}
+
+message LogicSiteSetting {
+  AdminBasic admin_basic = 1;
+  AdminSiteSetting req = 2;
+}
+
+message LogicAdminListReq{
+  AdminBasic admin_basic = 1;
+  AdminListReq req = 2;
+}
+
+message LogicAdminCreateReq{
+  AdminBasic admin_basic = 1;
+  AdminCreateReq req = 2;
+}
+
+message LogicAdminSitePasswordResetReq {
+  AdminBasic admin_basic = 1;
+  AdminSitePasswordResetReq req = 2;
+}
+
+message LogicAdminPermissionsEditReq {
+  AdminBasic admin_basic = 1;
+  AdminPermissionsEditReq req = 2;
+}

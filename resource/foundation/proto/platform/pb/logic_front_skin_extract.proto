@@ -1,0 +1,16 @@
+syntax = "proto3";
+import "header.proto";
+import "logic_header.proto";
+import "client_front_skin_extract.proto";
+
+option go_package = "./platform_proto";
+
+service LogicFrontSkinExtract {
+  rpc SkinExtract(LogicFrontUUIdReq) returns (Empty);
+  rpc SkinExtractRecord(LogicSkinExtractRecordReq) returns (SkinExtractRecordResp);
+}
+
+message LogicSkinExtractRecordReq {
+  MemberBasic member_basic = 1;
+  SkinExtractRecordReq req = 2;
+}

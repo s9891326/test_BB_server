@@ -1,0 +1,68 @@
+syntax = "proto3";
+import "header.proto";
+import "logic_header.proto";
+import "client_admin_extract.proto";
+
+option go_package = "./platform_proto";
+
+service LogicAdminExtractManagement {
+  rpc ManualExtractList(LogicAdminManualExtractListReq) returns (AdminManualExtractListResp);
+  rpc SupplyQuotaDetail(LogicIdReq) returns (AdminSupplyQuotaDetailResp);
+  rpc ManualExtractCreate(LogicAdminManualExtractCreateReq) returns (Empty);
+  rpc ManualExtractChange(LogicAdminManualExtractChangeReq) returns (Empty);
+
+  rpc ExtractReviewList(LogicAdminExtractReviewListReq) returns (AdminExtractReviewListResp);
+  rpc ExtractReviewAction(LogicAdminExtractReviewActionReq) returns (Empty);
+  rpc ExtractAutoPassReview(LogicAdminExtractAutoPassReviewReq) returns (Empty);
+
+  rpc QuoteRuleList(LogicEmptyReq) returns (AdminQuoteRuleListResp);
+  rpc QuoteRuleCreate(LogicAdminQuoteRuleCreateReq) returns (Empty);
+  rpc QuoteRuleChange(LogicAdminQuoteRuleChangeReq) returns (Empty);
+  rpc QuoteRuleDelete(LogicIdReq) returns (Empty);
+  rpc MatchConditionChange(LogicAdminMatchConditionChangeReq) returns (Empty);
+}
+
+message LogicAdminManualExtractListReq {
+  AdminBasic admin_basic = 1;
+  AdminManualExtractListReq req = 2;
+}
+
+message LogicAdminManualExtractCreateReq {
+  AdminBasic admin_basic = 1;
+  AdminManualExtractCreateReq req = 2;
+}
+
+message LogicAdminManualExtractChangeReq {
+  AdminBasic admin_basic = 1;
+  AdminManualExtractChangeReq req = 2;
+}
+
+message LogicAdminExtractReviewListReq {
+  AdminBasic admin_basic = 1;
+  AdminExtractReviewListReq req = 2;
+}
+
+message LogicAdminExtractReviewActionReq {
+  AdminBasic admin_basic = 1;
+  AdminExtractReviewActionReq req = 2;
+}
+
+message LogicAdminExtractAutoPassReviewReq {
+  AdminBasic admin_basic = 1;
+  AdminExtractAutoPassReviewReq req = 2;
+}
+
+message LogicAdminQuoteRuleCreateReq {
+  AdminBasic admin_basic = 1;
+  AdminQuoteRuleCreateReq req = 2;
+}
+
+message LogicAdminQuoteRuleChangeReq {
+  AdminBasic admin_basic = 1;
+  AdminQuoteRuleChangeReq req = 2;
+}
+
+message LogicAdminMatchConditionChangeReq {
+  AdminBasic admin_basic = 1;
+  AdminMatchConditionChangeReq req = 2;
+}

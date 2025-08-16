@@ -1,0 +1,110 @@
+name: build_dev
+
+on:
+  push:
+    branches:
+      - dev         
+
+env:
+  BUILDKIT_NO_CLIENT_TOKEN: 1
+
+jobs:
+  deploy:
+    runs-on: bb_runner
+    container:
+      image: catthehacker/ubuntu:act-24.04
+    steps:
+      - name: Checkout
+        uses: https://gitea.com/actions/checkout@v4.2.2
+        with:
+          github-server-url: 'http://4.216.198.187:3000'
+          ref: 'dev'
+      - name: Checkout2
+        run: |
+          git config --global core.sshCommand "ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"
+          mkdir -p ~/.ssh
+          echo "${{ secrets.CHECK_SSH_KEY }}" > ~/.ssh/id_ed25519
+          echo "${{ secrets.CHECK_SSH_KEY_PUB }}" > ~/.ssh/id_ed25519.pub
+          chmod 600 ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519.pub
+          eval "$(ssh-agent -s)"
+          ssh-add ~/.ssh/id_ed25519
+
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v0.1.6
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            bash /home/azureuser/bb_Deploy/be-dev.sh
+
+  # build-docker:
+  #   runs-on: bb_runner
+  #   container:
+  #     image: catthehacker/ubuntu:act-24.04
+  #   steps:
+  #     - name: Checkout
+  #       uses: https://gitea.com/actions/checkout@v4.2.2
+  #       with:
+  #         github-server-url: 'http://4.216.198.187:3000'
+  #         ref: 'dev'
+          
+  #     - name: Checkout2
+  #       run: |
+  #         git config --global core.sshCommand "ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"
+  #         mkdir -p ~/.ssh
+  #         echo "${{ secrets.CHECK_SSH_KEY }}" > ~/.ssh/id_ed25519
+  #         echo "${{ secrets.CHECK_SSH_KEY_PUB }}" > ~/.ssh/id_ed25519.pub
+  #         chmod 600 ~/.ssh/id_ed25519
+  #         chmod 600 ~/.ssh/id_ed25519.pub
+  #         eval "$(ssh-agent -s)"
+  #         ssh-add ~/.ssh/id_ed25519
+  #         git clone --branch dev ssh://gitea@4.216.198.187:222/admin_root/proto.git resource/foundation/proto
+  #         ls -la
+  #         echo xxxxxxxxxxxxxxxxxx
+  #         ls -la resource/foundation
+  #         echo xxxxxxxxxxxxxxxxxx
+  #         ls -la resource/foundation/proto
+
+  #     - name: Checkout3
+  #       run: |
+  #         ls -la resource
+  #         echo xxxxxxxxxxxxxxxxxx
+  #         ls -la resource/foundation
+  #         echo xxxxxxxxxxxxxxxxxx
+  #         ls -la resource/foundation/proto
+
+
+
+  #     - name: Set up Docker Buildx
+  #       uses: docker/setup-buildx-action@v3
+  #       with:
+  #         install: true
+  #         driver-opts: network=host
+  #         buildkitd-config-inline: |
+  #           [registry."${{secrets.DOCKER_REGISTRY}}"]
+  #             http = true
+  #             insecure = true
+
+  #     - name: Build and push admin to local registry
+  #       uses: docker/build-push-action@v6
+  #       with:
+  #         context: .
+  #         platforms: linux/amd64
+  #         push: true
+  #         file: platform_admin_gateway.dockerfile
+  #         tags: ${{secrets.DOCKER_TAG_ADMIN}}:latest
+  #         cache-from: type=registry,ref=${{secrets.DOCKER_TAG_ADMIN}}:cache
+  #         cache-to: type=registry,ref=${{secrets.DOCKER_TAG_ADMIN}}:cache,mode=max
+
+  #     - name: Build and push client to local registry
+  #       uses: docker/build-push-action@v6
+  #       with:
+  #         context: .
+  #         platforms: linux/amd64
+  #         push: true
+  #         file: platform_front_gateway.dockerfile
+  #         tags: ${{secrets.DOCKER_TAG_CLIENT}}:latest
+  #         cache-from: type=registry,ref=${{secrets.DOCKER_TAG_CLIENT}}:cache
+  #         cache-to: type=registry,ref=${{secrets.DOCKER_TAG_CLIENT}}:cache,mode=max

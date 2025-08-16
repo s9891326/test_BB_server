@@ -1,0 +1,114 @@
+syntax = "proto3";
+import "header.proto";
+
+option go_package = "./platform_proto";
+
+// FrontAuth 登入註冊服務
+service FrontAuth {
+  // GET api/user/auth/steam/link
+  // 取得STEAM三方登入連結
+  // 流程: 
+  // 1. 取得連結網址 
+  // 2. 前端導向該網址 
+  // 3. STEAM登入成功後會導向到 return_to 網址 
+  // 4. 回到 return_to 的時候會帶有許多參數 (如:openid.claimed_id,openid.identity,openid.mode,openid.return_to)
+  // 5. 把所有的參數帶到訪問 SteamLogin
+  rpc SteamLink (FrontSteamLinkReq) returns (FrontSteamLinkResp);
+
+  // GET api/user/auth/steam/login
+  // 所有參數都是 SteamLink 回調後取得的參數 這邊就不列舉
+  // 如果已經在登入狀態下(header有token cookie時) 將Steam登入後取得的參數帶到SteamLogin 等於是在原本的帳號上榜定STEAM ID
+  rpc SteamLogin (Empty) returns (LoginResp);
+
+  // POST api/user/auth/account/register
+  rpc RegisterAccount (FrontRegisterAccountReq) returns (Empty);
+
+  // POST api/user/auth/account/register/send_two_step
+  rpc RegisterSendTwoStep (SendTwoStepReq) returns (Empty);
+
+  // GET api/user/auth/account/login/otp
+  rpc LoginAccountGetOtp (Empty) returns (LoginAccountGetOtpResp);
+
+  // POST api/user/auth/account/login  
+  rpc LoginAccount (FrontLoginAccountReq) returns (LoginResp);
+
+  // POST api/user/auth/account/login/send_two_step
+  rpc LoginSendTwoStep (SendTwoStepReq) returns (Empty); 
+
+  // GET api/user/auth/login/check 此API回傳若非success則代表登入失敗
+  rpc LoginCheck (Empty) returns (Empty);
+
+  // POST api/user/auth/account/forget/reset
+  rpc LoginPasswordReset (FrontLoginPasswordResetReq) returns (Empty); 
+
+  // POST api/user/auth/account/forget/send_two_step
+  rpc LoginForgetSendTwoStep (SendTwoStepReq) returns (Empty);
+
+  // GET api/user/auth/logout
+  rpc Logout (Empty) returns (Empty);
+}
+
+message FrontSteamLinkReq {
+  string return_to = 1; // 連結回傳網址 應設為前端頁面網址 ex: http://4.216.198.187:8862/api/user/auth/steam/link
+  string realm = 2; // ex: http://4.216.198.187
+}
+
+message FrontSteamLinkResp {
+  Response data = 1;
+  // steam_link steam連結網址 ex: https://www.google.com.tw 
+  string steam_link = 2; 
+}
+
+message FrontRegisterAccountReq {
+  string password = 2; // 密碼
+  string email = 3; // 電子郵件 (ex: example@example.com)
+  //two_step_code 收到AUTH_ERROR_NEED_TWO_STEP的錯誤代碼時需要填寫
+  string two_step_code = 4; // 二階段驗證碼
+}
+
+message FrontLoginAccountReq {
+  string password = 2;
+  string email = 3; // 電子郵件 (ex: example@example.com)
+  //two_step_code 收到AUTH_ERROR_NEED_TWO_STEP的錯誤代碼時需要填寫
+  string two_step_code = 4;
+  string otp_number = 5; // 二階段驗證碼 識別碼
+  bytes otp_code = 6; // 二階段驗證碼 圖片碼
+  string mac = 7;
+}
+
+message FrontLoginPasswordResetReq {
+  string email = 3; // 電子郵件 (ex: example@example.com)
+  string two_step_code = 4;
+  string new_password = 5; // 密碼
+}
+
+
+message LoginResp {
+  message DepositLimit {
+    int64 limit_expired_at=1; // 限制到期時間 unix時間戳
+    string amount=2;//設定的上限額度
+  }
+  Response data = 1;
+  string ws_token = 2; // 登入Websocket的token
+  string avatar = 3; // 會員頭像網址
+  string avatarfull = 4; // 會員頭像網址 高清
+  CurrencyWallet currency_wallet = 5; // 會員錢包餘額
+  string personaname = 6;
+  string steam_tran_url = 7;
+  string member_uuid=8;
+  DepositLimit deposit_limit=9;
+
+  string member_number=12;
+  string client_seed=13;
+  int32 member_level=15;
+  int64 member_level_exp=16;
+  int64 member_level_exp_next=17;
+}
+
+
+message LoginAccountGetOtpResp {
+  Response data = 1;
+  string otp_number = 2; // 二階段驗證碼 識別碼
+  string otp_code_img = 3; // 二階段驗證碼 圖片碼 base64
+  optional string otp_code = 4; // 二階段驗證碼 圖片碼內容 只有測試的時候才會傳 此欄位前端不用理會
+}

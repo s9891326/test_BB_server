@@ -1,0 +1,30 @@
+syntax = "proto3";
+import "logic_header.proto";
+import "client_admin_log.proto";
+
+option go_package = "./platform_proto";
+
+service LogicAdminLogsManagementService {
+  // GET api/admin/operation/log/list 取得行為日誌
+  rpc OperationLogList(LogicAdminOperationLogListReq) returns (AdminOperationLogListResp);
+
+  // GET api/admin/site/log/list 取得站點日誌
+  rpc SiteLogList(LogicAdminSiteLogListReq) returns (AdminSiteLogListResp);
+
+  rpc MemberLoginList(LogicAdminMemberLoginListReq) returns (AdminMemberLoginListResp);
+}
+
+message LogicAdminOperationLogListReq {
+  AdminBasic admin_basic = 1;
+  AdminOperationLogListReq req = 2;
+}
+
+message LogicAdminSiteLogListReq {
+  AdminBasic admin_basic = 1;
+  AdminSiteLogListReq req = 2;
+}
+
+message LogicAdminMemberLoginListReq {
+  AdminBasic admin_basic = 1;
+  AdminMemberLoginListReq req = 2;
+}

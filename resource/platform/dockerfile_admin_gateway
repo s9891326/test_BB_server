@@ -1,0 +1,9 @@
+FROM golang:1.24.3-alpine
+WORKDIR /main
+# RUN apk add build-base
+ADD . .
+RUN go build -o main ./platform/admin
+RUN mv main /bin
+# RUN go env GOPROXY=goproxy
+ENTRYPOINT main
+# CMD 

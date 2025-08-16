@@ -1,0 +1,63 @@
+syntax = "proto3";
+import "header.proto";
+import "admin_permission.proto";
+
+option go_package = "./platform_proto";
+
+// AdminAuth 登入註冊服務
+service AdminAuth {
+  // POST api/admin/auth/login
+  rpc Login (AdminLoginReq) returns (AdminLoginResp);
+
+  // GET api/admin/auth/logout
+  rpc Logout (Empty) returns (Empty);
+
+  // POST api/admin/site/admin/password/reset
+  rpc AuthPasswordReset(AdminPasswordResetReq) returns (Empty);
+
+  // GET api/admin/auth/notify
+  rpc GetNotify(Empty) returns (AdminNotifyResp);
+
+  // POST api/admin/auth/read/notify
+  rpc ReadNotify(IdReq) returns (AdminReadNotifyResp);
+
+  // GET api/admin/permission/list
+  rpc GetPermissionList(Empty) returns (GetPermissionListResp);
+}
+
+message AdminLoginReq {
+  string account = 2;
+  string password = 3;
+  optional string totp_code = 4;
+}
+
+message AdminLoginResp {
+  Response data = 1;
+  string admin_name = 2;
+  repeated AdminPermission permissions = 3;
+  bytes totp_img = 4;//png格式
+  string totp_secret = 5;
+}
+
+message AdminPasswordResetReq {
+  string new_password = 1;
+  string old_password = 2;
+}
+
+message AdminNotifyResp {
+  message Notify {
+    int32 id = 1;     // 對應到 admin_permission.proto AdminPermission
+    int32 count = 2;  // 通知數量
+  }
+  Response data = 1;
+  repeated Notify notify = 2;
+}
+
+message AdminReadNotifyResp {
+  Response data = 1;
+  string redirect_url = 2;  // 跳轉到哪個URL(後台頁面)
+}
+
+message GetPermissionListResp {
+  repeated AdminPermission permissions = 1;
+}

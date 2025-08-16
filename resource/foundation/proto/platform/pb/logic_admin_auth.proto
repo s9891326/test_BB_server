@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+option go_package = "./platform_proto";
+import "header.proto";
+import "logic_header.proto";
+import "client_admin_auth.proto";
+
+service LogicAdminAuth {
+  // 管理員登入
+  rpc AdminLogin(AdminLoginReq) returns (LogicAdminLoginResp);
+
+  // 管理員登出
+  rpc AdminLogout(LogicEmptyReq) returns (Empty);
+
+  // 管理員修改密碼
+  rpc AdminAuthPasswordReset(LogicPasswordResetReq) returns (Empty);
+
+  // 管理員通知
+  rpc GetNotify(LogicEmptyReq) returns (AdminNotifyResp);
+  rpc ReadNotify(LogicIdReq) returns (AdminReadNotifyResp);
+
+  // 取得管理員權限
+  rpc GetPermissionList(LogicEmptyReq) returns (GetPermissionListResp);
+}
+
+message LogicAdminLoginResp {
+  AdminLoginResp resp = 1;
+  int64 admin_id = 2;
+}
+
+message LogicPasswordResetReq {
+  AdminBasic admin_basic = 1;
+  AdminPasswordResetReq req = 2;
+}
+

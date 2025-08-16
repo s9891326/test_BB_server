@@ -1,0 +1,95 @@
+syntax = "proto3";
+
+option go_package = "./platform_proto";
+import "logic_header.proto";
+import "header.proto";
+import "client_admin_member.proto";
+
+service LogicAdminMember {
+  rpc MemberList(LogicAdminMemberListReq) returns (AdminMemberListResp);
+  rpc MemberListDetail(LogicIdReq) returns (AdminMemberListDetailResp);
+  rpc MemberBlockOperate(LogicAdminMemberBlockOperateReq) returns (Empty);
+  rpc MemberBlockedDetail(LogicIdReq) returns (AdminMemberBlockedDetailResp);
+  rpc MemberBlockList(LogicAdminMemberBlockListReq) returns (AdminMemberBlockListResp);
+  rpc MemberUpgradeList(LogicAdminMemberFundReq) returns (AdminMemberUpgradeListResp);
+  rpc MemberExchangeList(LogicAdminMemberFundReq) returns (AdminMemberExchangeListResp);
+  rpc MemberSellList(LogicAdminMemberFundReq) returns (AdminMemberSellListResp);
+  rpc MemberActivityList(LogicAdminMemberFundReq) returns (AdminMemberActivityListResp);
+
+  rpc OpenBoxRecord(LogicAdminOpenBoxRecordReq) returns (AdminOpenBoxRecordResp);
+
+  rpc SkinExtractRecord(LogicAdminSkinExtractRecordReq) returns (AdminSkinExtractRecordResp);
+
+  rpc MemberGroupDetail(LogicAdminMemberGroupDetailReq) returns (AdminMemberGroupDetailResp);
+  rpc MemberGroupCreate(LogicAdminMemberGroupCreateReq) returns (Empty);
+  rpc MemberGroupDelete(LogicIdReq) returns (Empty);
+  rpc MemberGroupAdjust(LogicAdminMemberGroupAdjustReq) returns (Empty);
+  rpc MemberGroupList(LogicAdminMemberGroupListReq) returns (AdminMemberGroupListResp);
+  rpc MemberAccountCreation(LogicAdminMemberAccountCreationReq) returns (Empty);
+  rpc MemberAccountDelete(LogicIdReq) returns (Empty);
+
+  // 以下為暫時沒有的功能
+  rpc MemberBlacklistOperate (LogicMemberBlacklistOperateReq) returns (Empty);
+  rpc MemberBlacklistDetail (LogicIdReq) returns (AdminMemberBlacklistDetailResp);
+  rpc MemberBlacklistList (LogicAdminMemberListReq) returns (AdminMemberBlacklistListResp);
+}
+
+message LogicAdminMemberListReq{
+  AdminBasic admin_basic = 1;
+  AdminMemberListReq req = 2;
+}
+
+message LogicAdminMemberBlockOperateReq{
+  AdminBasic admin_basic = 1;
+  AdminMemberBlockOperateReq req = 2;
+}
+
+message LogicAdminMemberBlockListReq{
+  AdminBasic admin_basic = 1;
+  AdminMemberBlockListReq req = 2;
+}
+
+message LogicMemberBlacklistOperateReq{
+  AdminBasic admin_basic = 1;
+  AdminMemberBlacklistOperateReq req = 2;
+}
+
+message LogicAdminMemberAccountCreationReq{
+  AdminBasic admin_basic = 1;
+  AdminMemberAccountCreationReq req = 2;
+}
+
+message LogicAdminMemberGroupDetailReq{
+  AdminBasic admin_basic = 1;
+  AdminMemberGroupDetailReq req = 2;
+}
+
+message LogicAdminMemberGroupCreateReq{
+  AdminBasic admin_basic = 1;
+  AdminMemberGroupCreateReq req = 2;
+}
+
+message LogicAdminMemberGroupAdjustReq{
+  AdminBasic admin_basic = 1;
+  AdminMemberGroupAdjustReq req = 2;
+}
+
+message LogicAdminMemberGroupListReq{
+  AdminBasic admin_basic = 1;
+  AdminMemberGroupListReq req = 2;
+}
+
+message LogicAdminOpenBoxRecordReq {
+  AdminBasic admin_basic = 1;
+  AdminOpenBoxRecordReq req = 2;
+}
+
+message LogicAdminSkinExtractRecordReq {
+  AdminBasic admin_basic = 1;
+  AdminSkinExtractRecordReq req = 2;
+}
+
+message LogicAdminMemberFundReq {
+  AdminBasic admin_basic = 1;
+  AdminMemberFundReq req = 2;
+}

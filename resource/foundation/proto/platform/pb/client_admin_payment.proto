@@ -1,0 +1,138 @@
+syntax = "proto3";
+import "header.proto";
+
+option go_package = "./platform_proto";
+
+service AdminPaymentManagementService {
+  // GET api/admin/payment/deposit/list 取得存款清單列表
+  rpc DepositList(AdminDepositListReq) returns (AdminDepositListResp);
+
+  // POST api/admin/payment/deposit/query 手動查詢存款
+  rpc DepositQuery(AdminDepositQueryReq) returns (AdminDepositQueryResp);
+
+  // GET api/admin/balance/change/list  取得帳變清單
+  rpc BalanceChangeList(AdminBalanceChangeListReq) returns (AdminBalanceChangeListResp);
+
+  // POST api/admin/balance/change/create  創建帳變清單
+  rpc BalanceChangeCreate(AdminBalanceChangeCreateReq) returns (Empty);
+
+  // POST api/admin/balance/change/update  編輯帳變清單
+  rpc BalanceChangeUpdate(AdminBalanceChangeUpdateReq) returns (Empty);
+
+  // POST api/admin/balance/change/cancel  取消帳變清單
+  rpc BalanceChangeCancel(IdReq) returns (Empty);
+
+  // GET api/admin/balance/change/review/list 取得帳變審核列表
+  rpc BalanceChangeReviewList(AdminBalanceChangeReviewListReq) returns (AdminBalanceChangeReviewListResp);
+
+  // POST api/admin/balance/change/review/action  操作帳變審核
+  rpc BalanceChangeReviewAction(AdminBalanceChangeReviewActionReq) returns (Empty);
+}
+
+message AdminDepositListReq {
+  optional string search_keyword = 1;  // 用戶帳號、steam_id、number、存款編號
+  int32 page = 2;                      // 當前頁碼
+  int32 page_size = 3;                 // 每頁顯示數量
+  OrderStatus status = 4;              // 訂單狀態（0:全部 1:未完成 2:已完成）
+  optional int32 member_id = 5;        // 用戶ID
+  optional int64 start_at = 6;         // 查詢開始時間 unix timestamp
+  optional int64 end_at = 7;           // 查詢結束時間 unix timestamp
+}
+
+message Deposit {
+  int32 id = 1;
+  string order_id = 2;      // 存款編號
+  int32 channel_id = 3;     // 渠道ID
+  string channel_name = 4;  // 渠道
+  string amount = 5;        // 金額
+  string account = 6;       // 用戶帳號
+  string steam_id = 7;      // steam
+  int64 create_at = 8;      // 建立存款時間
+  int64 finish_at = 9;      // 上分時間
+  OrderStatus status = 10;  // 當前狀態
+}
+
+message AdminDepositListResp {
+  Response data = 1;
+  repeated Deposit items = 2;
+}
+
+message AdminDepositQueryReq {
+  string order_id = 1;   // 存款編號
+  int32 channel_id = 2;  // 渠道ID
+  optional int32 member_id = 3;   // 用戶ID
+}
+
+message AdminDepositQueryResp {
+  Response data = 1;
+  Deposit item = 2;
+}
+
+message AdminBalanceChangeListReq {
+  optional string search_keyword = 1;        // 用戶帳號、steam_id、number、理由
+  optional int32 page = 2;                   // 當前頁碼
+  optional int32 page_size = 3;              // 每頁顯示數量
+  optional BalanceChangeStatus status = 4;   // 帳變狀態(0: 全部 1)
+  optional int64 start_at = 6;               // 查詢帳變申請開始時間 unix timestamp
+  optional int64 end_at = 7;                 // 查詢帳變申請結束時間 unix timestamp
+}
+
+message AdminBalanceChangeListResp {
+  message BalanceChange {
+    int32 id = 1;
+    string account = 2;              // 用戶帳號
+    string steam_id = 3;             // steam_id
+    string amount = 4;               // 金額
+    int64 at = 5;                    // 帳變申請時間 unix timestamp
+    int64 reviewed_at = 6;           // 審核通過時間 unix timestamp
+    string reason = 7;               // 理由
+    BalanceChangeStatus status = 8;  // 帳變狀態
+    string applicant = 9;            // 申請人
+  }
+  Response data = 1;
+  repeated BalanceChange items = 2;
+}
+
+message AdminBalanceChangeCreateReq {
+  string account = 1;  // 用戶帳號
+  string amount = 2;   // 金額
+  string reason = 3;   // 理由
+}
+
+message AdminBalanceChangeUpdateReq {
+  int32 id = 1;
+  string account = 2;  // 用戶帳號
+  string amount = 3;   // 金額
+  string reason = 4;   // 理由
+}
+
+message AdminBalanceChangeReviewListReq {
+  optional string search_keyword = 1;        // 用戶帳號、steam_id、number、理由
+  int32 page = 2;                            // 當前頁碼
+  int32 page_size = 3;                       // 每頁顯示數量
+  optional BalanceChangeStatus status = 4;   // 帳變狀態(0: 全部 1)
+  optional int64 start_at = 6;               // 查詢帳變申請開始時間 unix timestamp
+  optional int64 end_at = 7;                 // 查詢帳變申請結束時間 unix timestamp
+}
+
+message AdminBalanceChangeReviewListResp {
+  message BalanceChange {
+    int32 id = 1;
+    string account = 2;              // 用戶帳號
+    string steam_id = 3;             // steam_id
+    string amount = 4;               // 金額
+    int64 at = 5;                    // 帳變申請時間 unix timestamp
+    int64 reviewed_at = 6;           // 審核通過時間 unix timestamp
+    string reason = 7;               // 理由
+    BalanceChangeStatus status = 8;  // 帳變狀態
+    string applicant = 9;            // 申請人
+    string reviewer = 10;            // 審核人
+  }
+  Response data = 1;
+  repeated BalanceChange items = 2;
+}
+
+message AdminBalanceChangeReviewActionReq {
+  int32 id = 1;
+  ActionType action_type = 2;  // 1:通過 2:拒絕
+}

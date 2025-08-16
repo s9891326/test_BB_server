@@ -1,0 +1,31 @@
+syntax = "proto3";
+import "header.proto";
+
+option go_package = "./platform_proto";
+import "logic_header.proto";
+import "client_admin_activity.proto";
+
+service LogicAdminActivityManagementService {
+  rpc ActivityList(LogicAdminActivityListReq) returns (AdminActivityListResp);
+  rpc ActivityDetail(LogicIdReq) returns (AdminActivityDetailResp);
+  rpc ActivityCreate(LogicAdminActivityCreateReq) returns (Empty);
+  rpc ActivityChange(LogicAdminActivityChangeReq) returns (Empty);
+  rpc ActivityClose(LogicIdReq) returns (Empty);
+  rpc ActivityDelete(LogicIdReq) returns (Empty);
+  rpc ActivitySort(LogicSortReq) returns (Empty);
+}
+
+message LogicAdminActivityListReq {
+  AdminBasic admin_basic = 1;
+  AdminActivityListReq req = 2;
+}
+
+message LogicAdminActivityCreateReq {
+  AdminBasic admin_basic = 1;
+  AdminActivityCreateReq req = 2;
+}
+
+message LogicAdminActivityChangeReq {
+  AdminBasic admin_basic = 1;
+  AdminActivityChangeReq req = 2;
+}

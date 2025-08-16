@@ -1,0 +1,349 @@
+syntax = "proto3";
+import "header.proto";
+
+option go_package = "./platform_proto";
+
+service AdminMemberManagementService {
+  // GET api/admin/member/list 會員名單列表
+  rpc MemberList(AdminMemberListReq) returns (AdminMemberListResp);
+
+  // GET api/admin/member/detail 會員名單詳情
+  rpc MemberListDetail(IdReq) returns (AdminMemberListDetailResp);
+
+  // POST api/admin/member/block/operate 設置會員鎖定狀態
+  rpc MemberBlockOperate(AdminMemberBlockOperateReq) returns (Empty);
+
+  // GET api/admin/member/block/list 會員鎖定狀態列表
+  rpc MemberBlockList(AdminMemberBlockListReq) returns (AdminMemberBlockListResp);
+
+  // GET api/admin/member/block/detail 會員鎖定狀態細節
+  // IdReq 為會員ID(member_id)
+  rpc MemberBlockedDetail(IdReq) returns (AdminMemberBlockedDetailResp);
+
+  // GET api/admin/open-box/record/list  取得開箱紀錄
+  rpc OpenBoxRecord(AdminOpenBoxRecordReq) returns (AdminOpenBoxRecordResp);
+
+  // GET api/admin/extract/record/list 取得提取紀錄
+  rpc SkinExtractRecord(AdminSkinExtractRecordReq) returns (AdminSkinExtractRecordResp);
+
+  // GET api/admin/member/group/list 查看組別管理
+  rpc MemberGroupList(AdminMemberGroupListReq) returns (AdminMemberGroupListResp);
+
+  // GET api/admin/member/group/detail 查看組別管理內的會員名單
+  rpc MemberGroupDetail(AdminMemberGroupDetailReq) returns (AdminMemberGroupDetailResp);
+
+  // POST api/admin/member/group/create 新增組別管理
+  rpc MemberGroupCreate(AdminMemberGroupCreateReq) returns (Empty);
+
+  // POST api/admin/member/group/delete 刪除組別管理
+  rpc MemberGroupDelete(IdReq) returns (Empty);
+
+  // POST api/admin/member/group/adjust 新增移除組別管理會員
+  rpc MemberGroupAdjust(AdminMemberGroupAdjustReq) returns (Empty);
+
+  // POST api/admin/member/account/create 建立會員帳號
+  rpc MemberAccountCreation(AdminMemberAccountCreationReq) returns (Empty);
+
+  // POST api/admin/member/account/delete 刪除會員帳號
+  rpc MemberAccountDelete(IdReq) returns (Empty);
+
+  // GET api/admin/member/upgrade/list 升級清單
+  rpc MemberUpgradeList(AdminMemberFundReq) returns (AdminMemberUpgradeListResp);
+
+  // GET api/admin/member/exchange/list 交換清單
+  rpc MemberExchangeList(AdminMemberFundReq) returns (AdminMemberExchangeListResp);
+
+  // GET api/admin/member/sell/list 販售清單
+  rpc MemberSellList(AdminMemberFundReq) returns (AdminMemberSellListResp);
+
+  // GET api/admin/member/activity/list 活動獲取清單
+  rpc MemberActivityList(AdminMemberFundReq) returns (AdminMemberActivityListResp);
+
+  // 以下為暫時沒有的功能
+  // GET api/admin/member/blacklist/list 會員黑名單列表
+  rpc MemberBlacklistList (AdminMemberListReq) returns (AdminMemberBlacklistListResp);
+
+  // GET api/admin/member/blacklist/detail 會員黑名單細節
+  rpc MemberBlacklistDetail (IdReq) returns (AdminMemberBlacklistDetailResp);
+
+  // POST api/admin/member/blacklist/operate 設置會員黑名單狀態
+  rpc MemberBlacklistOperate (AdminMemberBlacklistOperateReq) returns (Empty);
+}
+
+message AdminMemberListReq {
+  optional string search_keyword = 1;           // 帳號、steam_id、number
+  int32 page = 2;                               // 當前頁碼
+  int32 page_size = 3;                          // 每頁顯示數量
+  optional string group_name = 4;               // 用戶組篩選
+  optional ActionType blocked_action_type = 5;  // 鎖定狀態篩選（0:全部 1:是 2:否）
+}
+
+message AdminMemberListResp {
+  message Member {
+    int64 member_id = 1;               // 用戶 ID
+    string account = 2;                // 帳號名稱
+    string steam_id = 3;               // steam_id
+    bool is_trial = 4;                 // 是否為試用帳號
+    int32 level = 5;                   // 等級
+    string groups = 6;                 // 當前用戶組
+    int64 blocked_until = 7;           // 特殊狀態 鎖定時間
+    int64 last_login_time = 8;         // 上次登陸時間
+    string open_box_amount_info = 9;   // 開箱資訊 json字串 格式參考  header.OpenBoxAmountInfo 陣列
+    string number = 10;                // 用戶12碼ID
+  }
+  Response data = 1;
+  repeated Member items = 2;
+}
+
+message AdminMemberListDetailResp {
+  message AdminMemberDetail {
+    int64 member_id = 1;           // 用戶ID
+    string account = 2;            // 用戶帳號
+    string steam_id = 3;           // steam_id
+    int32 level = 4;               // 等級
+    string current_balance = 5;    // 當前餘額 json字串 格式參考  header.CurrencyBalance 陣列
+    string groups = 6;             // 當前組別
+    string login_log = 10;         // 登入記錄 json字串 格式參考  client_admin_log.proto.LogLogin
+    string blocked_log = 11;       // 鎖定記錄 json字串 格式參考  client_admin_log.proto.LogBlocked
+    string top_up_log = 12;        // 儲值管道 json字串 格式參考  client_admin_log.proto.LogTopUp
+    string inventory = 13;         // 倉庫明細 json字串 格式參考  header.MemberInventory 陣列
+    string extract_skin_log = 14;  // 提取紀錄 json字串 格式參考  client_admin_log.proto.LogExtractSkin
+    string open_box_log = 15;      // 開箱紀錄 json字串 格式參考  client_admin_log.proto.LogOpenBox
+  }
+  Response data = 1;
+  AdminMemberDetail detail = 2;
+}
+
+message AdminMemberBlockOperateReq {
+  int64 member_id = 1;  // 用戶 ID
+  string reason = 2;    // 理由
+  int64 until = 3;      // 直到解鎖時間 unix timestamp 0或小於現在時間=解鎖
+}
+
+message AdminMemberBlockedDetailResp {
+  message AdminMemberDetail {
+    int64 member_id = 1;      // 用戶 ID
+    string account = 2;       // 用戶帳號
+    string steam_id = 3;      // 用戶郵箱
+    int64 blocked_until = 4;  // 鎖定時間
+    string blocked_log = 5;   // 鎖定記錄 json字串 格式參考 client_admin_log.LogBlocked 陣列
+  }
+  Response data = 1;
+  AdminMemberDetail detail = 2;
+}
+
+message AdminMemberBlacklistDetailResp {
+  message AdminMemberDetail {
+    string username = 2;           // 用戶帳號
+    string email = 3;              // 用戶郵箱
+    string phone = 4;              // 手機號
+    string groups = 10;            // 當前組別
+    bool blacklist = 11;           // 是否在黑名單中
+    int64 blocked_until = 12;       // 鎖定時間
+    string blacklist_log = 22;         // 黑名單記錄 json字串 格式參考 client_admin_log.LogBlacklist陣列
+  }
+  Response data = 1;
+  AdminMemberDetail detail = 2;
+}
+
+message AdminMemberBlacklistOperateReq {
+  int64 member_id = 1;       // 用戶 ID
+  ActionType action_type = 2;         // 動作（1: 加入黑名單 2: 移除黑名單）
+  string reason = 3;         // 理由
+}
+
+message AdminMemberGroupDetailReq {
+  int32 group_id = 1;     // 組別 ID
+  int32 page = 2;         // 當前頁碼 
+  int32 page_size = 3;    // 每頁顯示數量
+}
+
+message AdminMemberGroupDetailResp {
+  Response data = 1;
+  repeated string account_list = 2; // 會員帳號列表(會員的account)
+}
+
+message AdminMemberGroupCreateReq {
+  string group_name = 1;             // 組別名稱
+  string group_description = 2;      // 組別描述
+  repeated string account_list = 3;  // 初始加入會員帳號列表(會員的account)
+}
+
+message AdminMemberGroupAdjustReq {
+  int32 group_id = 1;                     // 組別 ID 列表
+  repeated string add_account = 2;        // 新增的帳戶列表
+  optional string group_name = 3;         // 組別名稱
+  optional string group_description = 4;  // 組別描述
+}
+
+message AdminMemberGroupListReq {
+  string search_keyword = 1; // 組別名稱
+  int32 page = 2;            // 當前頁碼
+  int32 page_size = 3;       // 每頁顯示數量
+}
+
+message AdminMemberGroupListResp {
+  message Group {
+    int32 group_id = 1;           // 組別 ID
+    string group_name = 2;        // 組別名稱
+    string group_description = 3; // 組別說明
+    int32 member_count = 4;       // 組別會員數
+  }
+  Response data = 1;
+  repeated Group items = 2;
+}
+
+message AdminMemberAccountCreationReq {
+  string account = 1;    // 用戶帳號 email
+  string password = 2;   // 用戶密碼
+  bool is_trial = 3;     // 是否為試用帳號
+}
+
+message AdminOpenBoxRecordReq {
+  optional string search_keyword = 1;  // 帳號、steam_id、number、注单号码、盲盒名称、皮肤名称
+  optional int32 page = 2;             // 當前頁碼
+  optional int32 page_size = 3;        // 每頁顯示數量
+  optional int64 start_at = 4;         // 查詢開始時間 unix timestamp
+  optional int64 end_at = 5;           // 查詢結束時間 unix timestamp
+}
+
+message AdminOpenBoxRecordResp {
+  message OpenBoxRecord {
+    int32 id = 1;
+    string account = 2;
+    string steam_id = 3;
+    string blind_box_name = 4;      // 盲盒名稱 简中名称
+    int32 blind_box_number = 5;     // 盲盒編號
+    int64 opened_at = 6;            // 開箱時間 unix timestamp
+    string skin_name = 7;           // 開箱结果 皮膚名称
+    int32 skin_number = 8;          // 開箱结果 皮膚編號
+    string open_box_price = 9;      // 開箱费用
+    string open_box_currency = 10;  // 開箱幣種
+    string member_balance = 11;     // 用戶餘額 json字串 格式參考  header.CurrencyBalance 陣列
+  }
+  Response data = 1;
+  repeated OpenBoxRecord items = 2;
+}
+
+message AdminSkinExtractRecordReq {
+  optional string search_keyword = 1;  // 帳號、steam_id、number、提取号码、皮肤名称
+  optional int32 page = 2;             // 當前頁碼
+  optional int32 page_size = 3;        // 每頁顯示數量
+  QueryTimeType type = 4;              // 查詢時間類型
+  optional int64 start_at = 5;         // 查詢開始時間 unix timestamp
+  optional int64 end_at = 6;           // 查詢結束時間 unix timestamp
+  ExtractReviewStatus status = 7;      // 審核狀態
+  optional int32 channel_id = 8;       // 提供商ID
+  optional bool use_front_status = 9;  // 提供給前台API特殊狀態使用(提取中、已完成)
+}
+
+message AdminSkinExtractRecordResp {
+  message SkinExtractRecord {
+    int32 id = 1;
+    string account = 2;
+    string steam_id = 3;
+    string skin_name = 4;              // 提取皮膚 简中名称
+    int32 skin_number = 5;             // 提取皮膚 皮膚編號
+    int64 at = 6;                      // 提取申请時間 unix timestamp
+    int64 finished_at = 7;             // 完成時間 unix timestamp
+    string order_id = 8;               // 提取編號
+    int32 channel_id = 9;              // 提供商ID
+    string channel_name = 10;          // 提供商名稱(提取API)
+    ExtractReviewStatus status = 11;   // 審核狀態
+  }
+  Response data = 1;
+  repeated SkinExtractRecord items = 2;
+}
+
+message AdminMemberBlockListReq {
+  optional string search_keyword = 1;  // 帳號、steam_id、number
+  int32 page = 2;                      // 當前頁碼
+  int32 page_size = 3;                 // 每頁顯示數量
+}
+
+message AdminMemberBlockListResp {
+  message Member {
+    int64 member_id = 1;       // 用戶 ID
+    string account = 2;        // 帳號名稱
+    string steam_id = 3;       // steam_id
+    string reason = 4;         // 理由
+    int64 at = 5;              // 鎖定時間 unix timestamp
+    int64 blocked_until = 6;   // 鎖定直到 unix timestamp
+  }
+  Response data = 1;
+  repeated Member items = 2;
+}
+
+message AdminMemberBlacklistListResp {
+  message Member {
+    int64 member_id = 1;       // 用戶 ID
+    string user_account = 2;       // 帳號名稱
+    string phone = 3;          // 用戶手機
+    string email = 4;          // 用戶郵箱
+    string reason = 5;         // 理由
+    int64 at = 6;       // 鎖定時間
+  }
+  Response data = 1;
+  repeated Member members = 3;
+}
+
+message AdminMemberFundReq {
+  int64 start_at = 1;            // 查詢開始時間 unix timestamp
+  int64 end_at = 2;              // 查詢結束時間 unix timestamp
+  int64 member_id = 3;           // 會員ID
+  optional ActionType type = 4;  // 0:全部 1:成功 2:失敗
+}
+
+message AdminMemberUpgradeListResp {
+  message SkinInfo {
+    string name = 1;       // 名稱
+    string price = 2;      // 價格
+    string image_url = 3;  // 照片
+  }
+
+  message UpgradeList {
+    string put_amount = 1;               // 額外投入的金額
+    bool upgrade_result = 2;             // 升級結果
+    repeated SkinInfo get_skin = 3;      // 取得皮膚
+    repeated SkinInfo consume_skin = 4;  // 消耗皮膚
+    int64 at = 5;                        // 創建時間 unix timestamp
+  }
+  Response data = 1;
+  repeated UpgradeList items = 2;
+}
+
+message FundSkinLog {
+  string name = 1;
+  int64 number = 2;
+}
+
+message AdminMemberExchangeListResp {
+  message ExchangeList {
+    string put_amount = 1;    // 額外投入的金額
+    string get_skin = 2;      // 取得皮膚json格式 格式如上方的FundSkinLog
+    string consume_skin = 3;  // 消耗皮膚json格式 格式如上方的FundSkinLog
+    int64 at = 4;             // 創建時間 unix timestamp
+  }
+  Response data = 1;
+  repeated ExchangeList items = 2;
+}
+
+message AdminMemberSellListResp {
+  message SellList {
+    string amount = 1;
+    string sell_skin = 2;  // 販售的皮膚json格式 格式如上方的FundSkinLog
+    int64 at = 3;          // 創建時間 unix timestamp
+  }
+  Response data = 1;
+  repeated SellList items = 2;
+}
+
+message AdminMemberActivityListResp {
+  message ActivityList {
+    string amount = 1;     // 獲取的金額
+    int32 id = 2;          // 活動編號
+    int64 at = 3;          // 創建時間 unix timestamp
+  }
+  Response data = 1;
+  repeated ActivityList items = 2;
+}

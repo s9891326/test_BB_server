@@ -1,0 +1,99 @@
+syntax = "proto3";
+import "header.proto";
+import "logic_header.proto";
+import "client_admin_site.proto";
+
+option go_package = "./platform_proto";
+
+service LogicAdminSiteManagementService {
+  rpc HomeBannerList(LogicAdminHomeBannerListReq) returns (AdminHomeBannerListResp);
+  rpc HomeBannerCreate(LogicAdminHomeBannerCreateReq) returns (Empty);
+  rpc HomeBannerChange(LogicAdminHomeBannerChangeReq) returns (Empty);
+  rpc HomeBannerDelete(LogicIdReq) returns (Empty);
+  rpc HomeBannerSort(LogicSortReq) returns (Empty);
+
+  rpc HomeCustomList(LogicAdminHomeCustomListReq) returns (AdminHomeCustomListResp);
+  rpc HomeCustomDetail(LogicIdReq) returns (AdminHomeCustomDetailResp);
+  rpc HomeCustomCreate(LogicAdminHomeCustomCreateReq) returns (Empty);
+  rpc HomeCustomChange(LogicAdminHomeCustomChangeReq) returns (Empty);
+  rpc HomeCustomDelete(LogicIdReq) returns (Empty);
+  rpc HomeCustomSort(LogicSortReq) returns (Empty);
+
+  rpc PaymentChannelList(LogicAdminPaymentChannelListReq) returns (AdminPaymentChannelListResp);
+  rpc PaymentChannelChange(LogicAdminPaymentChannelChangeReq) returns (Empty);
+  rpc PaymentChannelSort(LogicSortReq) returns (Empty);
+
+  rpc ExtractChannelList(LogicAdminExtractChannelListReq) returns (AdminExtractChannelListResp);
+  rpc ExtractChannelChange(LogicAdminExtractChannelChangeReq) returns (Empty);
+  rpc ExtractChannelSort(LogicSortReq) returns (Empty);
+
+  rpc NotifyList(LogicAdminNotifyListReq) returns (AdminNotifyListResp);
+  rpc NotifyCreate(LogicAdminNotifyCreateReq) returns (Empty);
+  rpc NotifyUpdate(LogicAdminNotifyUpdateReq) returns (Empty);
+  rpc NotifyDelete(LogicIdReq) returns (Empty);
+}
+
+message LogicAdminHomeBannerListReq {
+  AdminBasic admin_basic = 1;
+  AdminHomeBannerListReq req = 2;
+}
+
+message LogicAdminHomeBannerCreateReq {
+  AdminBasic admin_basic = 1;
+  AdminHomeBannerCreateReq req = 2;
+}
+
+message LogicAdminHomeBannerChangeReq {
+  AdminBasic admin_basic = 1;
+  AdminHomeBannerChangeReq req = 2;
+}
+
+message LogicAdminHomeCustomListReq {
+  AdminBasic admin_basic = 1;
+  AdminHomeCustomListReq req = 2;
+}
+
+message LogicAdminHomeCustomCreateReq {
+  AdminBasic admin_basic = 1;
+  AdminHomeCustomCreateReq req = 2;
+}
+
+message LogicAdminHomeCustomChangeReq {
+  AdminBasic admin_basic = 1;
+  AdminHomeCustomChangeReq req = 2;
+}
+
+message LogicAdminPaymentChannelListReq {
+  AdminBasic admin_basic = 1;
+  AdminPaymentChannelListReq req = 2;
+}
+
+message LogicAdminPaymentChannelChangeReq {
+  AdminBasic admin_basic = 1;
+  AdminPaymentChannelChangeReq req = 2;
+}
+
+message LogicAdminExtractChannelListReq {
+  AdminBasic admin_basic = 1;
+  AdminExtractChannelListReq req = 2;
+}
+
+message LogicAdminExtractChannelChangeReq {
+  AdminBasic admin_basic = 1;
+  AdminExtractChannelChangeReq req = 2;
+}
+
+message LogicAdminNotifyListReq {
+  AdminBasic admin_basic = 1;
+  AdminNotifyListReq req = 2;
+}
+
+message LogicAdminNotifyCreateReq {
+  AdminBasic admin_basic = 1;
+  AdminNotifyCreateReq req = 2;
+}
+
+message LogicAdminNotifyUpdateReq {
+  AdminBasic admin_basic = 1;
+  AdminNotifyUpdateReq req = 2;
+}

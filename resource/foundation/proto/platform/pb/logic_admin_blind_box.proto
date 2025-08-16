@@ -1,0 +1,85 @@
+syntax = "proto3";
+import "header.proto";
+import "logic_header.proto";
+import "client_admin_blind_box.proto";
+
+option go_package = "./platform_proto";
+
+service LogicAdminBlindBox {
+  rpc BlindBoxImageList(LogicBlindBoxImageListReq) returns (AdminBlindBoxImageListResp);
+  rpc BlindBoxImageCreate(LogicBlindBoxImageCreateReq) returns (Empty);
+  rpc BlindBoxImageDelete(LogicIdReq) returns (Empty);
+
+  rpc GetBlindBoxSkinConfig(LogicEmptyReq) returns (GetBlindBoxSkinConfigResp);
+  rpc BlindBoxSkinList(LogicBlindBoxSkinListReq) returns (BlindBoxSkinListResp);
+  rpc BlindBoxSkinCreate(LogicBlindBoxSkinCreateReq) returns (Empty);
+  rpc BlindBoxSkinChange(LogicBlindBoxSkinChangeReq) returns (Empty);
+
+  rpc GetBlindBoxProbConfig(LogicEmptyReq) returns (GetBlindBoxProbConfigResp);
+  rpc BlindBoxProbList(LogicBlindBoxProbListReq) returns (BlindBoxProbListResp);
+  rpc BlindBoxProbCreate(LogicBlindBoxProbCreateReq) returns (Empty);
+  rpc BlindBoxProbChange(LogicBlindBoxProbChangeReq) returns (Empty);
+  rpc BlindBoxProbDelete(LogicIdReq) returns (Empty);
+
+  rpc GetBlindBoxConfig(LogicEmptyReq) returns (GetBlindBoxConfigResp);
+  rpc BlindBoxList(LogicBlindBoxListReq) returns (BlindBoxListResp);
+  rpc BlindBoxCreate(LogicBlindBoxCreateReq) returns (Empty);
+  rpc BlindBoxChange(LogicBlindBoxChangeReq) returns (Empty);
+
+  rpc BlindBoxNumberConfig(LogicEmptyReq) returns (AdminBlindBoxNumberConfigResp);
+}
+
+message LogicBlindBoxImageListReq{
+    AdminBasic admin_basic = 1;
+    AdminBlindBoxImageListReq req = 2;
+}
+
+message LogicBlindBoxImageCreateReq{
+    AdminBasic admin_basic = 1;
+    AdminBlindBoxImageCreateReq req = 2;
+}
+
+message LogicBlindBoxSkinListReq{
+    AdminBasic admin_basic = 1;
+    BlindBoxSkinListReq req = 2;
+}
+
+message LogicBlindBoxSkinCreateReq{
+    AdminBasic admin_basic = 1;
+    BlindBoxSkinCreateReq req = 2;
+}
+
+message LogicBlindBoxSkinChangeReq{
+    AdminBasic admin_basic = 1;
+    BlindBoxSkinChangeReq req = 2;
+}
+
+message LogicBlindBoxProbListReq{
+    AdminBasic admin_basic = 1;
+    BlindBoxProbListReq req = 2;
+}
+
+message LogicBlindBoxProbCreateReq{
+    AdminBasic admin_basic = 1;
+    BlindBoxProbCreateReq req = 2;
+}
+
+message LogicBlindBoxProbChangeReq{
+    AdminBasic admin_basic = 1;
+    BlindBoxProbChangeReq req = 2;
+}
+
+message LogicBlindBoxListReq{
+    AdminBasic admin_basic = 1;
+    BlindBoxListReq req = 2;
+}
+
+message LogicBlindBoxCreateReq{
+    AdminBasic admin_basic = 1;
+    BlindBoxCreateReq req = 2;
+}
+
+message LogicBlindBoxChangeReq{
+    AdminBasic admin_basic = 1;
+    BlindBoxChangeReq req = 2;
+}

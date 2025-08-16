@@ -1,0 +1,166 @@
+syntax = "proto3";
+import "header.proto";
+
+option go_package = "./platform_proto";
+
+service AdminExtractManagement {
+  // GET api/admin/manual/extract/list 取得人工提取列表
+  rpc ManualExtractList(AdminManualExtractListReq) returns (AdminManualExtractListResp);
+
+  // GET api/admin/supply/quota/detail 取得供應商報價詳情(人工提取物品資訊)
+  // IdReq: 帶入skin_id
+  rpc SupplyQuotaDetail(IdReq) returns (AdminSupplyQuotaDetailResp);
+
+  // POST api/admin/manual/extract/create 創建人工提取
+  rpc ManualExtractCreate(AdminManualExtractCreateReq) returns (Empty);
+
+  // POST api/admin/manual/extract/change 編輯人工提取
+  rpc ManualExtractChange(AdminManualExtractChangeReq) returns (Empty);
+
+  // GET api/admin/extract/review/list  取得提取審核列表
+  rpc ExtractReviewList(AdminExtractReviewListReq) returns (AdminExtractReviewListResp);
+
+  // POST api/admin/extract/review/action 操作提取審核(通過審核、轉人工提供、拒絕)
+  rpc ExtractReviewAction(AdminExtractReviewActionReq) returns (Empty);
+
+  // POST api/admin/extract/review/auto-pass 提取審核自動通過
+  rpc ExtractAutoPassReview(AdminExtractAutoPassReviewReq) returns (Empty);
+
+  // GET api/admin/quote/rule/list  取得報價規則列表
+  rpc QuoteRuleList(EmptyReq) returns (AdminQuoteRuleListResp);
+
+  // POST api/admin/quote/rule/create  創建報價規則
+  rpc QuoteRuleCreate(AdminQuoteRuleCreateReq) returns (Empty);
+
+  // POST api/admin/quote/rule/change  更改報價規則
+  rpc QuoteRuleChange(AdminQuoteRuleChangeReq) returns (Empty);
+
+  // POST api/admin/quote/rule/delete  刪除報價規則
+  rpc QuoteRuleDelete(IdReq) returns (Empty);
+
+  // POST api/admin/match/condition/change  更改報價規則上的符合條件
+  rpc MatchConditionChange(AdminMatchConditionChangeReq) returns (Empty);
+}
+
+message AdminManualExtractListReq {
+  optional string search_keyword = 1;  // 用戶帳號、steam_id、number
+  int32 page = 2;                      // 當前頁碼
+  int32 page_size = 3;                 // 每頁顯示數量
+  ExtractReviewStatus status = 4;      // 審核狀態
+  optional int64 start_at = 5;         // 查詢開始時間 unix timestamp
+  optional int64 end_at = 6;           // 查詢結束時間 unix timestamp
+}
+
+message AdminManualExtractListResp {
+  message ManualExtract {
+    int32 id = 1;
+    int32 member_id = 2;      // 用戶ID
+    string user_account = 3;  // 用戶帳號
+    string steam_id = 4;      // steam
+    int32 skin_id = 5;        // 提取皮膚ID
+    string skin_name = 6;     // 提取皮膚名稱
+    int64 at = 7;             // 提取申請時間
+    string price = 8;         // 物品售價
+    string applicant = 9;     // 申請人
+    ActionType type = 10;     // 操作類型 1:正常提出 2:補發
+  }
+  Response data = 1;
+  repeated ManualExtract items = 2;
+}
+
+message AdminSupplyQuotaDetailResp {
+  message ExtractSource {
+    int32 channel_id = 1;      // 提出渠道ID
+    string channel_name = 2;   // 渠道名稱
+    string price = 3;          // 價格
+    int32 delivery_time = 4;   // 發貨時間(以小時為單位，小於1小時返回1小時，返回0代表自動發貨)
+    string balance = 5;        // 餘額
+    string product_id = 6;     // 皮膚販售ID(對應到第三方平台上的ID)
+  }
+  repeated ExtractSource sources = 1;  // 物品發貨源
+}
+
+message AdminManualExtractCreateReq {
+  string account = 1;     // 用戶帳號
+  int32 skin_id = 2;      // 提取物品
+  int32 channel_id = 3;   // 提出渠道ID
+  ActionType type = 4;    // 操作類型 1:正常提出 2:補發
+  string product_id = 5;  // 皮膚販售ID(對應到第三方平台上的ID)
+  string price = 6;       // 皮膚價格
+}
+
+message AdminManualExtractChangeReq {
+  int32 id = 1;
+  optional int32 skin_id = 2;  // 提取物品
+  int32 channel_id = 3;        // 提出渠道ID
+  ActionType type = 4;         // 操作類型 1:正常提出 2:補發
+  string product_id = 5;       // 皮膚販售ID(對應到第三方平台上的ID)
+  string price = 6;            // 皮膚價格
+}
+
+message AdminExtractReviewListReq {
+  optional string search_keyword = 1;  // 用戶帳號 steam_id
+  int32 page = 2;                      // 當前頁碼
+  int32 page_size = 3;                 // 每頁顯示數量
+  ExtractReviewStatus status = 4;      // 審核狀態
+  optional int64 start_at = 5;         // 查詢開始時間 unix timestamp
+  optional int64 end_at = 6;           // 查詢結束時間 unix timestamp
+}
+
+message AdminExtractReviewListResp {
+  message ExtractReview {
+    int32 id = 1;
+    string user_account = 2;           // 用戶帳號
+    string steam_id = 3;               // steam
+    string skin_name = 4;              // 提取物品
+    int64 at = 5;                      // 提取申請時間
+    int64 reviewed_at = 6;             // 審核通過時間
+    string channel_name = 7;           // 提供商_管道
+    string price = 8;                  // 物品售價
+    string purchase_price = 9;         // 物品進價
+    string applicant = 10;             // 申請人
+    string reviewer = 11;              // 審核人
+    ExtractReviewStatus status = 12;   // 審核狀態
+  }
+  Response data = 1;
+  repeated ExtractReview items = 2;
+  bool is_auto_review = 3;  // 是否開啟符合報價規則自動通過 true:開啟 false:關閉
+}
+
+message AdminExtractReviewActionReq {
+  int32 id = 1;
+  ActionType action_type = 2;  // 1:通過審核 2:拒絕 3:轉人工提取
+}
+
+message AdminExtractAutoPassReviewReq {
+  bool is_auto_review = 1;  // 是否開啟符合報價規則自動通過 true:開啟 false:關閉
+}
+
+message QuoteRuleContent {
+  QuoteRuleField field = 1;  // 判斷欄位
+  string condition = 2;      // 判斷條件，目前僅支援3種符號(>、=、<)
+  int32 value = 3;           // 數值
+}
+
+message AdminQuoteRuleListResp {
+  message QuoteRule {
+    int32 id = 1;
+    repeated QuoteRuleContent rule = 2;  // 報價規則內容
+  }
+  Response data = 1;
+  repeated QuoteRule items = 2;
+  MatchCondition condition = 3;  // 符合條件
+}
+
+message AdminQuoteRuleCreateReq {
+  repeated QuoteRuleContent rule = 1;  // 報價規則
+}
+
+message AdminQuoteRuleChangeReq {
+  int32 id = 1;
+  repeated QuoteRuleContent rule = 2;  // 報價規則
+}
+
+message AdminMatchConditionChangeReq {
+  MatchCondition condition = 1;
+}

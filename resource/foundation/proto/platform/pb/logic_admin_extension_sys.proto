@@ -1,0 +1,46 @@
+syntax = "proto3";
+import "header.proto";
+import "logic_header.proto";
+import "client_admin_extension_sys.proto";
+
+option go_package = "./platform_proto";
+
+service LogicAdminExtensionSystemService {
+  rpc DailyBoxList(LogicEmptyReq) returns (AdminDailyBoxListResp);
+  rpc DailyBoxCreate(LogicAdminDailyBoxCreateReq) returns (Empty);
+  rpc DailyBoxChange(LogicAdminDailyBoxChangeReq) returns (Empty);
+  rpc DailyBoxDelete(LogicIdReq) returns (Empty);
+
+  rpc PvpRecommendBlindBoxList(LogicEmptyReq) returns (AdminPvpRecommendBlindBoxListResp);
+  rpc PvpRecommendBlindBoxCreate(LogicAdminPvpRecommendBlindBoxCreateReq) returns (Empty);
+  rpc PvpRecommendBlindBoxChange(LogicAdminPvpRecommendBlindBoxChangeReq) returns (Empty);
+  rpc PvpRecommendBlindBoxDelete(LogicIdReq) returns (Empty);
+
+  rpc PvpResultList(LogicAdminPvpResultListReq) returns (AdminPvpResultListResp);
+  rpc PvpResultDetail(LogicIdReq) returns (AdminPvpResultDetailResp);
+}
+
+message LogicAdminDailyBoxCreateReq {
+  AdminBasic admin_basic = 1;
+  AdminDailyBoxCreateReq req = 2;
+}
+
+message LogicAdminDailyBoxChangeReq {
+  AdminBasic admin_basic = 1;
+  AdminDailyBoxChangeReq req = 2;
+}
+
+message LogicAdminPvpRecommendBlindBoxCreateReq {
+  AdminBasic admin_basic = 1;
+  AdminPvpRecommendBlindBoxCreateReq req = 2;
+}
+
+message LogicAdminPvpRecommendBlindBoxChangeReq {
+  AdminBasic admin_basic = 1;
+  AdminPvpRecommendBlindBoxChangeReq req = 2;
+}
+
+message LogicAdminPvpResultListReq {
+  AdminBasic admin_basic = 1;
+  AdminPvpResultListReq req = 2;
+}

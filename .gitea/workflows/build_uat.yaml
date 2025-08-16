@@ -1,0 +1,40 @@
+name: build_uat
+
+on:
+  push:
+    branches:
+      - uat         
+
+env:
+  BUILDKIT_NO_CLIENT_TOKEN: 1
+
+jobs:
+  deploy:
+    runs-on: bb_runner
+    container:
+      image: catthehacker/ubuntu:act-24.04
+    steps:
+      - name: Checkout
+        uses: https://gitea.com/actions/checkout@v4.2.2
+        with:
+          github-server-url: 'http://4.216.198.187:3000'
+          ref: 'uat'
+      - name: Checkout2
+        run: |
+          git config --global core.sshCommand "ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/uat/null"
+          mkdir -p ~/.ssh
+          echo "${{ secrets.CHECK_SSH_KEY }}" > ~/.ssh/id_ed25519
+          echo "${{ secrets.CHECK_SSH_KEY_PUB }}" > ~/.ssh/id_ed25519.pub
+          chmod 600 ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519.pub
+          eval "$(ssh-agent -s)"
+          ssh-add ~/.ssh/id_ed25519
+
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v0.1.6
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            ${{ secrets.SSH_SCRIPT_UAT }}

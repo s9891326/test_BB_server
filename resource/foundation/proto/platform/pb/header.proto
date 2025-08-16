@@ -1,0 +1,328 @@
+syntax = "proto3";
+
+option go_package = "./platform_proto";
+import "error_code.proto";
+
+/*
+時間戳記統一使用RFC3339格式
+
+所有的欄位若為 zero value 則隱藏
+
+GET若有帶參數 走 query 欄位命名規則為大駝峰
+以WalletHistoryReq為例
+{{host}}/api/user/wallet/history?PageSize=10&Page=0&LatestTime=1734454712&EarliestTime=1734368312
+*/
+
+// 操作類型共用定義
+enum ActionType {
+  ACTION_TYPE_UNDEFINED = 0;
+  ACTION_TYPE_ADD = 1; // 增加 鎖定 通過 啟用
+  ACTION_TYPE_REMOVE = 2; // 移除 解除鎖定 拒絕 停用
+  ACTION_TYPE_CHANGE = 3; // 轉人工
+}
+
+enum VIPAdjustActionType {
+  VIP_ADJUST_ACTION_TYPE_UNDEFINED = 0;
+  VIP_ADJUST_ACTION_TYPE_WATER = 1; // 流水調整
+  VIP_ADJUST_ACTION_TYPE_LEVEL = 2; // 等級調整
+}
+
+enum QueryTimeType {
+  QUERY_TIME_TYPE_UNDEFINED = 0;    // 全部時間
+  QUERY_TIME_TYPE_APPLICATION = 2;  // 申請時間
+  QUERY_TIME_TYPE_FINISH = 3;       // 完成時間
+}
+
+// 支付狀態
+enum OrderStatus {
+  ORDER_STATUS_ZERO = 0;
+  ORDER_UNFINISHED = 1;   // 未完成
+  ORDER_FINISHED = 2;     // 已完成
+}
+
+// PVP餐與人數
+enum PvpParticipantMode {
+  PVP_PARTICIPANT_MODE_ZERO = 0;
+  PVP_TWO_PARTICIPANT_MODE = 1;         // 2人
+  PVP_THREE_PARTICIPANT_MODE = 2;       // 3人
+  PVP_FOUR_PARTICIPANT_MODE = 3;        // 4人
+  PVP_TWO_VS_TWO_PARTICIPANT_MODE = 4;  // 2v2
+}
+
+// 皮膚的磨損程度
+enum BlindBoxSkinWearDegree {
+  DEGREE_ZERO = 0;            // 未定義
+  DEGREE_NO = 1;              // 无磨损皮肤
+  DEGREE_FACTORY_NEW = 2;     // 全新出廠
+  DEGREE_MINIMAL_WEAR = 3;    // 輕微磨損
+  DEGREE_FIELD_TESTED = 4;    // 戰場實測
+  DEGREE_WELL_WORN = 5;       // 殘破不堪
+  DEGREE_BATTLE_SCARRED = 6;  // 身經百戰
+}
+
+// 皮膚的品質
+enum BlindBoxSkinQuality {
+  QUALITY_ZERO = 0;             // 未定義
+  QUALITY_NO = 1;               // 無品質
+  QUALITY_CONTRABAND = 2;       // 走私品
+  QUALITY_COVERT = 3;           // 遠古
+  QUALITY_CLASSIFIED = 4;       // 機密
+  QUALITY_RESTRICTED = 5;       // 管制
+  QUALITY_MIL_SPEC = 6;         // 軍規級
+  QUALITY_INDUSTRIAL_GRADE = 7; // 工業級
+  QUALITY_CONSUMER_GRADE = 8;   // 消費級
+}
+
+enum BoxSource {
+  BOX_SOURCE_ZERO = 0; // 未定義
+  BOX_SOURCE_SHOP = 1; // 禮物
+  BOX_SOURCE_DAILY = 2; // 每日箱子
+  BOX_SOURCE_AIRDROP = 3; // 空投
+  BOX_SOURCE_EXCHANGE = 4;  // 交換
+  BOX_SOURCE_UPGRADE = 5; // 升級
+  BOX_SOURCE_PVP = 6; // PVP
+}
+
+// 首頁訂製類型定義
+enum HomeCustomType {
+  HOME_CUSTOM_TYPE_ZERO = 0;
+  HOME_CUSTOM_TYPE_CATEGORY = 1;
+  HOME_CUSTOM_TYPE_PVP = 2;
+  HOME_CUSTOM_TYPE_BANNER = 3;
+}
+
+// 活動類型定義
+enum ActivityType {
+  ACTIVITY_TYPE_ZERO = 0;
+  ACTIVITY_TYPE_FIRST_TIME_RECHARGE = 1;  // 首次充值
+}
+
+// 活動狀態定義
+enum ActivityStatus {
+  ACTIVITY_STATUS_ZERO = 0;
+  ACTIVITY_NOT_STARTED = 1;  // 尚未開始
+  ACTIVITY_COMING_SOON = 2;  // 即將開始
+  ACTIVITY_IN_PROGRESS = 3;  // 進行中
+  ACTIVITY_ENDED = 4;        // 活動結束
+  ACTIVITY_CLOSED = 5;       // 關閉
+}
+
+// 活動次數限制定義
+enum ActivityLimitType {
+  ACTIVITY_LIMIT_TYPE_ZERO = 0;
+  ACTIVITY_LIMIT_ALL = 1;   // 所有階級加總x次
+  ACTIVITY_LIMIT_EACH = 2;  // 每階級x次
+  ACTIVITY_NOT_LIMIT = 3;   // 無限制
+}
+
+// 帳變清單狀態定義
+enum BalanceChangeStatus {
+  BALANCE_CHANGE_STATUS_ZERO = 0;  // 全部
+  BALANCE_CHANGE_CANCELED = 1;     // 已取消
+  BALANCE_CHANGE_EXECUTED = 2;     // 已執行
+  BALANCE_CHANGE_REVIEW = 3;       // 待審核
+  BALANCE_CHANGE_REJECT = 4;       // 拒絕
+}
+
+// 提取審核狀態定義
+enum ExtractReviewStatus {
+  REVIEW_STATUS_ZERO = 0;              // 全部
+  REVIEW_STATUS_REVIEWED = 1;          // 已審核 要鎖道具
+  REVIEW_STATUS_PENDING_REVIEW = 2;    // 待審核 要鎖道具
+  REVIEW_STATUS_MANUAL_REVIEW = 3;     // 轉人工 要鎖道具
+  REVIEW_STATUS_REJECTED = 4;          // 拒絕
+  REVIEW_STATUS_COMPLETED = 5;         // 已完成
+  REVIEW_STATUS_PENDING_SHIPMENT = 6;  // 待出貨 要鎖道具
+  REVIEW_STATUS_PENDING_RECEIPT = 7;   // 待收貨 要鎖道具
+}
+
+enum PvPWinCondition {
+  PVP_WIN_CONDITION_ZERO = 0; // 未定義
+  PVP_WIN_CONDITION_MAX = 1; // 價值最高勝
+  PVP_WIN_CONDITION_MIN = 2; // 價值最低勝(瘋狂模式)
+}
+
+// 首頁輪播類型定義
+enum HomeBannerCategory {
+  BANNER_CATEGORY_ZERO = 0;
+  BANNER_CATEGORY_ADVERTISE = 1;  // 廣告橫幅
+  BANNER_CATEGORY_ACTIVITY = 2;   // 活動
+}
+
+// 盲盒Tag定義
+enum BlindBoxTag {
+  BLIND_BOX_TAG_ZERO = 0;
+  BLIND_BOX_PVP_TAG = 1;  // 是否允許PVP使用
+}
+
+enum OpenBoxAdditional {
+  OPEN_BOX_ADDITIONAL_ZERO = 0; // 未定義 無
+  OPEN_BOX_ADDITIONAL_PVP_LOSE = 1; // 在PVP中輸掉
+}
+
+// 提取審核報價規則定義
+enum MatchCondition {
+  MATCH_CONDITION_ZERO = 0;  // 未定義
+  MATCH_CONDITION_LOWEST_PRICE = 1;  // 符合條件為多項時，以最低價提取
+  MATCH_CONDITION_CHANNEL_SORT = 2;  // 符合條件為多項時，以提出管理順序提取
+}
+
+// 報價規則欄位定義
+enum QuoteRuleField {
+  QUOTE_RULE_FIELD_ZERO = 0;
+  QUOTE_RULE_FIELD_QUOTE = 1;     // 供應商報價
+  QUOTE_RULE_FIELD_DELIVERY = 2;  // 預計出貨時間
+}
+
+enum BoolEnum {
+  BOOL_ZERO = 0;
+  BOOL_FALSE = 1;
+  BOOL_TRUE = 2;
+}
+
+enum MaintenanceOperateType {
+  MAINTENANCE_OPERATE_TYPE_UNKNOWN = 0;
+  MAINTENANCE_OPERATE_TYPE_OPEN = 1; // 開放中
+  MAINTENANCE_OPERATE_TYPE_CLOSE = 2;// 禁止訪問
+  MAINTENANCE_OPERATE_TYPE_SHUTDOWN = 3;// 停機
+  MAINTENANCE_OPERATE_TYPE_INTERNAL_TEST = 4; // 內部測試期間
+}
+
+// 皮膚庫存Tag定義
+enum InventoryTag {
+  INVENTORY_TAG_ZERO = 0;
+  INVENTORY_UPGRADE_TAG = 1;  // 是否為升級獲得的皮膚庫存
+}
+
+// header檔主要定義
+message Response {
+  ErrorCode error_code = 1;
+  string error_message = 2;
+  string data = 3;
+  int64 total_count = 4;
+}
+
+message EmptyReq{
+  // 空的請求
+}
+
+// 有錯誤時 回傳都是Empty
+message Empty {
+  Response data = 1;
+}
+
+message IsSuccess {
+  Response data = 1;
+  BoolEnum success = 2;
+}
+
+message EmptyStr {
+  string message = 1;
+}
+
+// 分頁參數 之後有什麼查詢條件都會帶在這裡
+// 按功能所需填值 功能沒有的值不用填
+message PaginationQuery {
+  int32 page = 1;
+  int32 page_size = 2;
+  int64 latest_time = 3;// unix timestamp 查詢最晚時間(例如當下時間 今日)
+  int64 earliest_time = 4;// unix timestamp 查詢最早時間(例如昨日 七天前等)
+}
+message Pagination {
+  int32 page = 1;
+  int32 page_size = 2;
+}
+
+message SendTwoStepReq {
+  // // 操作phone的api時填phone 操作mail的api時填mail
+  // AuthType auth_type = 1;
+  // string account = 2;
+  // OTPAuthPackage otp_auth_pack = 3;
+  // string region =4; //手機註冊時才需要填寫地區
+  string email = 5;
+}
+
+message CurrencyWallet{
+  // map<currency,amount>
+  map<string, string> currency_wallet = 1; // 幣別與錢包餘額
+}
+message CurrencyPackage {
+  // 幣別 欄位是字串 枚舉定義在 enum Currency 使用註解上的字串 例如USDT
+  string currency = 1;
+  string amount = 2;
+}
+
+message CurrencyBalance {
+  // 幣別 欄位是字串 枚舉定義在 enum Currency 使用註解上的字串 例如USDT
+  string currency = 1;
+  string balance = 2;
+}
+
+// 通用指定ID查詢結構 例如在查詢會員詳情時 帶會員ID 查訂單詳情時帶訂單ID
+message IdReq {
+  // 兩者實際上都是可選 有值才影響查詢
+  int64 id = 1; // 流水號ID欄位
+}
+
+message UUIdReq {
+  string uuid = 1;
+}
+
+message UUIdsReq {
+  repeated string uuids = 1;
+}
+
+message IdsReq {
+  repeated int64 ids = 1; // 流水號ID欄位
+}
+
+message SortReq {
+  message Sort {
+    int32 id = 1;
+    int32 sort = 2;
+  }
+  repeated Sort items = 1;
+}
+
+message DateReq {
+  int64 start_at = 1;  // 查詢開始時間 unix timestamp
+  int64 end_at = 2;    // 查詢結束時間 unix timestamp
+}
+
+message MemberInventory {
+  int32 id = 1;
+  string skin_name = 2;   // 皮膚名稱
+  int32 skin_number = 3;  // 皮膚編號
+  string uuid = 4;       // uuid
+}
+
+message FrontMemberInventory {
+  string uuid = 1;       // uuid
+  string skin_uuid = 2;       // 皮膚編號
+  optional ExtractReviewStatus status_extract=3;
+  repeated InventoryTag tags = 4;  // 庫存tag
+}
+
+message OpenBoxAmountInfo {
+  string currency = 1;              // 幣別
+  string total_amount = 2;          // 總開箱金額
+  string current_month_amount = 3;  // 本月開箱金額
+}
+
+message BlindBox {
+  int32 id = 1;
+  int32 number = 2;
+  string name_cn = 3;
+  string name_en = 4;
+  int32 image_id = 5;
+  string image_url = 6;
+  int32 prob_id = 7;
+  int32 prob_number = 8;
+  string price = 9;      // 盲盒價格
+  string currency = 10;   // 盲盒幣種
+  string uuid = 11;      // 盲盒UUID
+  repeated BlindBoxTag tags = 12;
+  string skins = 13;  // 該盲盒底下所有的皮膚資訊 json字串 格式 [uuid, uuid, uuid]
+  int32 hover_image_id = 14;    // icon2
+  string hover_image_url = 15;  // icon2 url
+}

@@ -1,0 +1,132 @@
+syntax = "proto3";
+import "header.proto";
+import "admin_permission.proto";
+
+option go_package = "./platform_proto";
+
+service AdminBackendManagementService {
+  // GET api/admin/permissions/group/list 取得權限群組列表
+  rpc PermissionsGroupList(AdminPermissionsGroupListReq) returns (AdminPermissionsGroupListReqResp);
+
+  // POST api/admin/permissions/group/create 新增權限群組
+  rpc PermissionsGroupCreate(AdminPermissionsGroupCreateReq) returns (Empty);
+
+  // POST api/admin/permissions/group/delete 刪除權限群組
+  rpc PermissionsGroupDelete(AdminPermissionsGroupDeleteReq) returns   (Empty);
+
+  // POST api/admin/permissions/group/edit 編輯權限群組
+  rpc PermissionsGroupEdit(AdminPermissionsGroupEditReq) returns (Empty);
+
+  // GET api/admin/permissions/group/detail 取得該權限的權限指派
+  rpc PermissionsGroupDetail(IdReq) returns (AdminPermissionsGroupDetailResp);
+
+  // POST api/admin/permissions/group/assign 權限指派
+  rpc PermissionsGroupAssign(AdminPermissionsGroupAssignReq) returns (Empty);
+
+  // GET api/admin/site/admin/list 取得後台帳號列表
+  rpc AdminList(AdminListReq) returns (AdminListResp);
+
+  // POST api/admin/site/admin/create 新增後台帳號
+  rpc AdminCreate(AdminCreateReq) returns (Empty);
+
+  // POST api/admin/site/admin/resetPassword 重置密碼
+  rpc AdminPasswordReset(AdminSitePasswordResetReq) returns (Empty);
+
+  // POST api/admin/site/admin/permissions/edit 權限調整
+  rpc AdminPermissionsEdit(AdminPermissionsEditReq) returns (Empty);
+
+  // GET api/admin/site/admin/totp/list 二維碼
+  rpc AdminTOTPList (IdReq) returns (AdminTOTPListResp);
+
+  // POST api/admin/site/admin/delete 刪除帳號
+  rpc AdminDelete(IdReq) returns (Empty);
+
+  // GET api/admin/site 取得後台管理設定、取得站點維護
+  rpc GetSiteSetting(Empty) returns (AdminSiteSetting);
+
+  // POST api/admin/site/edit 設定後台管理設定、設定站點維護
+  rpc SetSiteSetting(AdminSiteSetting) returns (Empty);
+}
+
+message AdminPermissionsGroupListReq {
+  int32 page = 2;
+  int32 page_size = 3;
+}
+
+message AdminPermissionsGroupListReqResp {
+  message Member {
+    int64 group_id = 1;       // 用戶 ID
+    string group_name = 2;    // 群組名稱
+    string group_admins = 3;  // 群組內的admin account 以逗號分隔
+  }  
+  Response data = 1; 
+  repeated Member items = 3;
+}
+
+message AdminPermissionsGroupCreateReq {
+  string group_name = 1;
+  repeated string admin_name = 2;
+}
+
+message AdminPermissionsGroupDeleteReq {
+  int64 group_id = 1;
+}
+
+message AdminPermissionsGroupEditReq {
+  int64 group_id = 1;
+  repeated string admin_name = 2;
+}
+
+message AdminPermissionsGroupDetailResp {
+  message GroupDetail {
+    AdminPermission permission_id = 1;
+    bool is_open = 2;
+  }
+  repeated GroupDetail items = 1;
+}
+
+message AdminPermissionsGroupAssignReq {
+  int64 group_id = 1;
+  repeated AdminPermission permissions = 2;
+}
+
+message AdminSiteSetting {
+  optional ActionType admin_login_totp_enable = 1;  // 1: 開啟登入驗證、2: 停用登入驗證
+  optional MaintenanceOperateType current_status = 2;
+}
+
+message AdminListReq {
+  int32 page = 2;
+  int32 page_size = 3;
+}
+
+message AdminListResp{
+  message Admin {
+    int64 id = 1;
+    string account = 2;
+    string permissions_groups = 3;//擁有的權限群組名稱 以逗號分隔
+  }
+  Response data = 1;
+  repeated Admin items = 2;
+}
+
+message AdminCreateReq {
+  string account =1;
+  string password = 2;
+  repeated int64 permissions_group_ids = 3;
+}
+
+message AdminSitePasswordResetReq {
+  int64 id = 1;
+  string new_password = 2;
+}
+
+message AdminPermissionsEditReq {
+  int64 id = 1;
+  repeated int64 permissions_group_ids = 2;
+}
+
+message AdminTOTPListResp {
+  bytes totp_img = 1; //png格式
+  string totp_code = 2;
+}

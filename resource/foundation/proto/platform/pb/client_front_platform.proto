@@ -1,0 +1,282 @@
+syntax = "proto3";
+import "header.proto";
+
+import "client_admin_blind_box.proto";
+import "client_admin_site.proto";
+import "client_admin_activity.proto";
+import "client_admin_member.proto";
+
+option go_package = "./platform_proto";
+service FrontPlatform {
+  // GET api/home/custom/list 取得首頁輪播列表
+  rpc GetHomeCustomList(AdminHomeCustomListReq) returns (AdminHomeCustomListResp); // 取得首頁訂製
+
+  // GET api/home/custom/detail 取得首頁輪播詳情
+  rpc GetHomeCustomDetail(IdReq) returns (AdminHomeCustomDetailResp); // 取得首頁訂製詳情
+
+  // GET /api/home/activity/list  取得活動列表
+  rpc ActivityList(Pagination) returns (AdminActivityListResp);
+
+  // GET /api/home/activity/detail  活動詳情
+  rpc ActivityDetail(IdReq) returns (AdminActivityDetailResp);
+
+  // GET api/home/banner/list 取得首頁輪播列表 AdminHomeBannerListResp.id會隱藏
+  rpc HomeBannerList(AdminHomeBannerListReq) returns (AdminHomeBannerListResp);
+
+  // GET api/user/personal/find
+  rpc PlayerInformationFind(PlayerInformationFindReq) returns (PlayerInformationFindResp);
+
+  // GET api/user/pvp/history/list
+  rpc PvpHistoryList(FrontPvpHistoryListReq) returns (FrontPvpHistoryListResp);
+
+  // POST api/user/personal/steam/tran/set 設置 steam tran 授權網址
+  rpc SetSteamTranUrl(FrontSetSteamTranUrlReq) returns (Empty);
+
+  // POST api/user/personal/clientseed/set 設置 client seed
+  rpc SetClientSeed(FrontSetClientSeedReq) returns (Empty);
+
+  // POST api/user/personal/deposit/limit/set 設定儲值限制 (5004)
+  rpc SetDepositLimit(FrontSetDepositLimitReq) returns (Empty);
+
+  // POST api/user/personal/password/auth/reset 重設登入密碼
+  rpc AuthPasswordReset (FrontAuthPasswordResetReq) returns (Empty);
+
+  // GET api/user/personal/notification/read
+  rpc NotificationRead (FrontNotificationReadReq) returns (Empty); // 查訊息的index
+
+  // POST api/user/personal/password/auth/send_two_step 重設登入密碼 請求二步驟驗證碼
+  rpc AuthPasswordResetSendTwoStepReq (Empty) returns (Empty);
+
+  // POST api/user/shop/box/buy 購買盒子 UUIdReq=盒子的uuid returns=抽到的物品資訊
+  rpc BuyBox(FrontBuyBoxReq) returns (FrontMemberInventoryResp);
+
+  // GET api/user/daily/box/info 取的當前每日盒子狀態
+  rpc DailyBoxInfo(Empty) returns (FrontDailyBoxInfoResp);
+
+  // POST api/user/daily/box/open 開啟每日箱子 id=要開啟哪一個level的箱子 returns=抽到的物品資訊
+  rpc DailyBoxOpen(FrontDailyBoxOpenReq) returns (FrontMemberInventoryResp);
+
+  // GET api/user/inventory/skin/list 取得庫存物品
+  rpc GetInventorySkinList(Empty) returns (FrontGetInventorySkinListResp);
+
+  // POST api/user/inventory/skin/sell 販賣skin
+  rpc SellInventorySkin(FrontSellInventorySkinReq) returns (Empty);
+
+  // POST api/user/inventory/skin/upgrade 升級物品 uuids=GetInventorySkinList取得的物品uuid
+  rpc SkinUpgrade(FrontSkinUpgradeReq) returns (IsSuccess);
+
+  // POST api/user/inventory/skin/exchange 交換物品 uuids=GetInventorySkinList取得的物品uuid
+  rpc SkinExchange(FrontSkinUpgradeReq) returns (IsSuccess);
+
+  // GET api/user/skin/list 取得盲盒皮膚 同樣的結構 但回傳的時候隱藏id
+  rpc GetSkinList(Empty) returns (BlindBoxSkinListResp);
+
+  // GET api/user/box/list 取得盲盒列表
+  rpc GetBoxList(Empty) returns (BlindBoxListResp);
+
+  // GET api/user/box/prob/history/list 取得盲盒的歷史賠率
+  rpc BoxProbHistory(FrontBoxProbHistoryReq) returns (FrontBoxProbHistoryResp);
+
+  // GET api/user/box/history 玩家開箱紀錄
+  rpc BoxOpenHistory(PaginationQuery) returns (FrontBoxOpenHistoryResp);
+
+  // GET api/user/box/faircheck 檢查公平性機率
+  rpc BoxOpenFairCheck(FrontBoxOpenFairCheckReq) returns (FrontBoxOpenFairCheckResp);
+
+  // GET api/user/upgrade/list 玩家升級歷史
+  rpc GetUpgradeList(FrontUpgradeListReq) returns (AdminMemberUpgradeListResp);
+}
+
+message FrontBoxOpenFairCheckReq {
+  string prob_group_uuid = 1; // 掉寶群組 uuid
+  string server_seed = 2; // 伺服器隨機碼
+  string client_seed = 3; // 客戶端隨機碼
+}
+
+message FrontBoxOpenFairCheckResp {
+  Response data = 1;
+  string skin_uuid = 2; // 皮膚uuid
+}
+
+message FrontBoxOpenHistoryResp {
+  message FrontBoxOpenHistory {
+    string open_at = 1; // uuid
+    string box_uuid = 2; // 盒子uuid
+    string skin_uuid = 3; // 皮膚uuid
+    OpenBoxAdditional additional = 4; // 名稱
+    string server_seed = 5; // 伺服器隨機碼
+    string client_seed = 6; // 客戶端隨機碼
+    string prob_group_uuid = 7; // 掉寶群組 uuid
+  }
+  Response data = 1;
+  repeated FrontBoxOpenHistory items = 2; // 抽到的物品資訊
+}
+
+message FrontBuyBoxReq {
+  string box_uuid = 1; // 盒子uuid
+  int32 box_num = 2; // 一次購買幾個
+}
+
+message FrontSkinUpgradeReq {
+  repeated string select_items_uuid = 1; // 所選的物品uuid(從 GetInventorySkinList 獲取)
+  repeated string target_skin_uuid = 2; // 目標物品uuid(從 GetSkinList 獲取)
+  string currency = 3; // 幣別
+  string amount = 4; // 添加的額外金額
+}
+
+message FrontMemberInventoryResp {
+  Response data = 1;
+  repeated FrontMemberInventory item = 2; // 抽到的物品資訊
+}
+
+message FrontSetSteamTranUrlReq {
+  string tran_url = 1; // 轉帳網址
+}
+
+message FrontDailyBoxOpenReq {
+  int32 level = 1; // 指定要開啟哪個level的每日箱
+}
+
+message FrontDailyBoxInfoResp {
+  message DailyBox {
+    int32 box_uuid = 1; // 盲盒 uuid
+    int32 level = 2;             // 等級
+  }
+  message FrontDailyBoxInfo {
+    string daily_box_list = 2; // 每日盲盒列表 DailyBox的json array字串
+    repeated string opened_uuid = 3; // 已開啟的每日箱子列表
+    bool threshold = 4; // 是否[達到存入 4 鎂元]開啟條件 true:已達到 false:未達到
+  }
+  Response data = 1;
+  FrontDailyBoxInfo daily_box_info = 2; // 每日盲盒資訊
+}
+
+message FrontGetInventorySkinListResp {
+  Response data = 1;
+  repeated FrontMemberInventory items = 2; // 庫存物品列表
+}
+
+message GetTranUrlResp {
+  Response data = 1;
+  string tran_url = 2; // 轉帳網址
+}
+
+message NotifyReadedReq {
+  bool readall = 1;// 是否全部已讀 true為全部已讀 若全部已讀　response會是空的
+  int64 notify_id = 2;    // 通知index
+}
+
+message NotifyMessageFormat {
+  string title = 1;
+  string content = 2;
+}
+
+message PasswordReset {
+  string new_password = 1;
+  string old_password = 2;
+  string two_step_code = 3;
+}
+
+message FrontSetDepositLimitReq {
+  int32 days_num=1;//幾天內
+  string amount=2;//幾天內不能儲值大於多少
+}
+
+message FrontSetClientSeedReq {
+  string client_seed = 1;
+}
+
+message FrontAuthPasswordResetReq {
+  PasswordReset password_reset = 1;
+}
+
+// 一開始會單純用box_uuid來搜尋最新的歷史機率紀錄
+// 第二次就會就可以透過box_uuid + version來搜尋之前的歷史機率紀錄
+// 也可以透過prob_uuid來搜尋指定的歷史機率紀錄
+message FrontBoxProbHistoryReq {
+  optional string uuid = 1;      // 機率uuid
+  optional int32 version = 2;    // 版本
+  optional string box_uuid = 3;  // 盲盒uuid
+}
+
+message FrontBoxProbHistoryResp {
+  message SkinProb {
+    string skin_uuid = 1;                    // 皮膚uuid
+    string name = 2;                         // 皮膚名稱
+    string price = 3;                        // 皮膚價格
+    string image_url = 4;                    // 皮膚圖示
+    int32 weight_min = 5;                    // 最小權重
+    int32 weight_max = 6;                    // 最大權重
+    string prob = 7;                         // 掉落机率
+    BlindBoxSkinWearDegree wear_degree = 8;  // 磨損程度
+  }
+
+  Response data = 1;
+  string uuid = 2;         // 盲盒歷史機率uuid
+  string box_uuid = 3;     // 盲盒uuid
+  int64 created_at = 4;    // 創建時間 unix timestamp
+  int64 finished_at = 5;   // 完成時間 unix timestamp
+  int32 version = 6;       // 版本(大:代表較新的版本，小:代表較舊的版本)
+  repeated SkinProb prob = 8;
+}
+
+
+message FrontSellInventorySkinReq {
+  bool is_sell_all = 2; // 是否全部出售 true為全部出售
+  repeated string select_items_uuid = 3; // 所選的物品uuid
+}
+
+message PlayerInformationFindReq {
+  string member_uuid = 2; // 要查看的玩家uuid ws_front_header.BoxInfo
+}
+
+message FrontPvpHistoryListReq {
+  int64 latest_time = 1;// unix timestamp 查詢最晚時間(例如當下時間 今日)
+  int64 earliest_time = 2;// unix timestamp 查詢最早時間(例如昨日 七天前等)
+  optional PvpParticipantMode player_num_mod=3;
+  optional PvPWinCondition win_cond=4;
+  optional bool is_win=5;
+}
+
+message PlayerInformationFindResp {
+  message PlayerInformation {
+    string avatar = 3; // 會員頭像網址
+    string avatarfull = 4; // 會員頭像網址 高清
+    string member_level=10;
+    string member_level_exp=11;
+    // repeated FrontMemberInventory items = 20; // 該玩家庫存物品列表
+    string items = 20; // repeated FrontMemberInventory的json格式字串
+  }
+    Response data = 1;
+    PlayerInformation resp = 2;
+}
+
+message FrontPvpHistoryListResp {
+  message FrontPvpHistoryListRespItem {
+    string pvp_uuid = 1; 
+    int64 start_at = 2; 
+    PvpParticipantMode player_num_mod=3;
+    PvPWinCondition win_cond=4;
+    string cost=5;
+    bool is_win=6;
+  }
+  Response data = 1;
+  repeated FrontPvpHistoryListRespItem items = 2;
+}
+
+message FrontNotificationReadReq {
+  bool readall = 1; // 是否設定全部已讀 設為true時 回傳的FrontNotificationReadResp會是空內容
+  int32 read_id = 2;// 讀訊息的Index 
+}
+
+message FrontNotificationReadResp {
+  Response data = 1;
+  string title = 2;
+  string content = 3;
+}
+
+message FrontUpgradeListReq {
+  int64 start_at = 1;   // 查詢開始時間 unix timestamp
+  int64 end_at = 2;     // 查詢結束時間 unix timestamp
+  optional ActionType type = 3;  // 0:全部 1:成功 2:失敗
+}

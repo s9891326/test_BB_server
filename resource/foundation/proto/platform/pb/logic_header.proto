@@ -1,0 +1,71 @@
+syntax = "proto3";
+
+option go_package = "./platform_proto";
+import "header.proto";
+
+message AdminBasic {
+  int32 admin_id = 1;
+}
+
+message LogicIdReq {
+  AdminBasic admin_basic = 1;
+  IdReq req = 2;
+}
+
+message LogicEmptyReq {
+  AdminBasic admin_basic = 1;
+  EmptyReq req = 2;
+}
+
+message LogicPaginationQuery {
+  AdminBasic admin_basic = 1;
+  PaginationQuery req = 2;
+}
+
+message LogicFrontPaginationQuery {
+  MemberBasic member_basic = 1;
+  PaginationQuery req = 2;
+}
+
+
+message MemberBasic {
+  int32 member_id = 1;
+  string email = 2;
+  string uuid = 3;
+  string steam_id = 4;
+}
+
+message LogicFrontIdReq {
+  MemberBasic member_basic = 1;
+  IdReq req = 2;
+}
+
+message LogicFrontUUIdReq {
+  MemberBasic member_basic = 1;
+  UUIdReq req = 2;
+}
+
+message LogicFrontUUidsReq {
+  MemberBasic member_basic = 1;
+  UUIdsReq req = 2; // uuid列表
+}
+
+message LogicFrontEmptyReq {
+  MemberBasic member_basic = 1;
+  EmptyReq req = 2;
+}
+
+message LogicSortReq {
+  AdminBasic admin_basic = 1;
+  SortReq req = 2;
+}
+
+message LogicFrontPagination {
+  MemberBasic member_basic = 1;
+  Pagination req = 2;
+}
+
+message LogicFrontDateReq {
+  MemberBasic member_basic = 1;
+  DateReq req = 2;
+}

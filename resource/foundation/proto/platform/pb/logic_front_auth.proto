@@ -1,0 +1,60 @@
+syntax = "proto3";
+
+import "header.proto";
+import "logic_header.proto";
+import "client_front_auth.proto";
+
+option go_package = "./platform_proto";
+
+service LogicFrontAuth {
+    rpc SteamLogin (LogicSteamLoginReq) returns (LogicFrontAuthRes);
+
+    rpc RegisterAccount (FrontRegisterAccountReq) returns (Empty);
+
+    rpc RegisterSendTwoStep (SendTwoStepReq) returns (Empty);
+
+    rpc LoginAccount (LogicFrontLoginAccountReq) returns (LogicFrontAuthRes);
+
+    rpc LoginSendTwoStep (SendTwoStepReq) returns (Empty); 
+
+    rpc LoginPasswordReset (FrontLoginPasswordResetReq) returns (Empty); 
+
+    rpc LoginForgetSendTwoStep (SendTwoStepReq) returns (Empty);
+
+    rpc Logout (LogicFrontEmptyReq) returns (Empty);
+}
+  
+// 由於要進行STEAM登入 必須知道steam id因此這個RPC的參數需會特製 而不是沿用client_front_auth.proto的參數
+message LogicSteamLoginReq {
+  string steam_id = 1; // STEAM ID
+  string steam_web_api_key = 2; // STEAM Web API Key
+  int32 member_id = 3;// 如有 則會將steam id設置在該member上 否則表示全新登入
+}
+
+message LogicFrontLoginAccountReq {
+  FrontLoginAccountReq req = 2;
+  string steam_web_api_key = 3; // STEAM Web API Key
+}
+
+message LogicFrontAuthRes {
+    Response data = 1;
+    int32 member_id = 2; // 玩家ID
+    string steam_id = 3; // STEAM ID
+    string personaname_name = 4; // STEAM名稱
+    string avatar_url = 5; // STEAM頭url
+    bool enable_two_step = 6; // 是否啟用STEAM登入
+    string email = 7; // 信箱
+    repeated CurrencyPackage currency_package = 8; // 各種餘額
+    string member_uuid = 9; // uuid
+    string avatarfull_url = 10; // STEAM頭像url 高清
+    string steam_tran_url = 11;
+    int64 limit_expired_at=12; // 限制到期時間 unix時間戳
+    string limit_amount=13;//設定的上限額度
+    string member_number=14;
+    int32 member_level=15;
+    int64 member_level_exp=16;
+    int64 member_level_exp_next=17;
+    string client_seed=18;
+    string number12 =19;
+    string mac = 20;  // mac值
+}

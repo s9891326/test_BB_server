@@ -1,0 +1,29 @@
+syntax = "proto3";
+import "header.proto";
+
+option go_package = "./platform_proto";
+
+service FrontSkinExtract {
+  // POST api/user/skin/extract 提取皮膚(輸入uuid為FrontMemberInventory.uuid)
+  rpc SkinExtract(UUIdReq) returns (Empty);
+
+  // GET api/user/skin/extract/record 提取皮膚紀錄
+  rpc SkinExtractRecord(SkinExtractRecordReq) returns (SkinExtractRecordResp);
+}
+
+message SkinExtractRecordReq {
+  int64 start_at = 1;              // 查詢開始時間 unix timestamp
+  int64 end_at = 2;                // 查詢結束時間 unix timestamp
+  ExtractReviewStatus status = 3;  // 審核狀態 這邊只支援 提取中=1、拒絕=4、已完成=5
+}
+
+message SkinExtractRecordResp {
+  message SkinExtractRecord {
+    string order_id = 1;             // 提取編號
+    int64 at = 2;                    // 提取申请時間 unix timestamp
+    string skin_name = 3;            // 提取皮膚 简中名称
+    ExtractReviewStatus status = 4;  // 審核狀態 拒絕=4、已完成=5，不是已完成=5的就是提取中
+  }
+  Response data = 1;
+  repeated SkinExtractRecord items = 2;
+}

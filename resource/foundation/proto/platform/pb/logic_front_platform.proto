@@ -1,0 +1,127 @@
+syntax = "proto3";
+import "header.proto";
+
+import "client_admin_activity.proto";
+import "client_admin_blind_box.proto";
+import "client_front_platform.proto";
+import "client_admin_member.proto";
+import "logic_header.proto";
+
+option go_package = "./platform_proto";
+service LogicFrontPlatform {
+  rpc ActivityList(LogicFrontPagination) returns (AdminActivityListResp);
+
+  rpc PlayerInformationFind(LogicPlayerInformationFindReq) returns (PlayerInformationFindResp);
+
+  rpc PvpHistoryList(LogicFrontPvpHistoryListReq) returns (FrontPvpHistoryListResp);
+
+  rpc SetSteamTranUrl(LogicFrontSetSteamTranUrlReq) returns (Empty);
+
+  rpc SetClientSeed(LogicFrontSetClientSeedReq) returns (Empty);
+
+  rpc SetDepositLimit(LogicFrontSetDepositLimitReq) returns (Empty);
+
+  rpc AuthPasswordReset (LogicFrontAuthPasswordResetReq) returns (Empty);
+
+  rpc NotificationRead (LogicFrontNotificationReadReq) returns (FrontNotificationReadResp);
+
+  rpc AuthPasswordResetSendTwoStepReq (LogicFrontEmptyReq) returns (Empty);
+
+  rpc BuyBox(LogicFrontBuyBoxReq) returns (FrontMemberInventoryResp);
+
+  rpc DailyBoxInfo(LogicFrontEmptyReq) returns (FrontDailyBoxInfoResp);
+
+  rpc DailyBoxOpen(LogicFrontDailyBoxOpenReq) returns (FrontMemberInventoryResp);
+
+  rpc GetInventorySkinList(LogicFrontEmptyReq) returns (FrontGetInventorySkinListResp);
+
+  rpc SellInventorySkin(LogicFrontSellInventorySkinReq) returns (Empty);
+
+  rpc SkinUpgrade(LogicFrontSkinUpgradeReq) returns (IsSuccess);
+
+  rpc SkinExchange(LogicFrontSkinUpgradeReq) returns (IsSuccess);
+
+  rpc GetSkinList(LogicFrontEmptyReq) returns (BlindBoxSkinListResp);
+
+  rpc GetBoxList(LogicFrontEmptyReq) returns (BlindBoxListResp);
+
+  rpc BoxProbHistory(LogicFrontBoxProbHistoryReq) returns (FrontBoxProbHistoryResp);
+
+  rpc BoxOpenHistory(LogicFrontPaginationQuery) returns (FrontBoxOpenHistoryResp);
+
+  rpc BoxOpenFairCheck(LogicFrontBoxOpenFairCheckReq) returns (FrontBoxOpenFairCheckResp);
+
+  rpc GetUpgradeList(LogicFrontUpgradeListReq) returns (AdminMemberUpgradeListResp);
+}
+
+message LogicFrontSellInventorySkinReq {
+  MemberBasic member_basic = 1;
+  FrontSellInventorySkinReq req = 2;
+}
+
+message LogicFrontSetDepositLimitReq {
+  MemberBasic member_basic = 1;
+  FrontSetDepositLimitReq req = 2;
+} 
+
+message LogicFrontBoxOpenFairCheckReq {
+  MemberBasic member_basic = 1;
+  FrontBoxOpenFairCheckReq req = 2;
+}
+
+
+message LogicFrontBuyBoxReq {
+  MemberBasic member_basic = 1;
+  FrontBuyBoxReq req = 2;
+}
+
+message LogicFrontSkinUpgradeReq{
+  MemberBasic member_basic = 1;
+  FrontSkinUpgradeReq req = 2;
+}
+
+message LogicFrontSetSteamTranUrlReq {
+  MemberBasic member_basic = 1;
+  FrontSetSteamTranUrlReq req = 2;
+}
+
+message LogicFrontAuthPasswordResetReq {
+  MemberBasic member_basic = 1;
+  FrontAuthPasswordResetReq req = 2;
+}
+
+message LogicFrontBoxProbHistoryReq {
+  MemberBasic member_basic = 1;
+  FrontBoxProbHistoryReq req = 2;
+}
+
+message LogicPlayerInformationFindReq {
+  MemberBasic member_basic = 1;
+  PlayerInformationFindReq req = 2;
+}
+
+message LogicFrontSetClientSeedReq {
+  MemberBasic member_basic = 1;
+  FrontSetClientSeedReq req = 2;
+}
+
+message LogicFrontPvpHistoryListReq{
+  MemberBasic member_basic = 1;
+  FrontPvpHistoryListReq req = 2;
+}
+
+
+message LogicFrontDailyBoxOpenReq {
+  MemberBasic member_basic = 1;
+  FrontDailyBoxOpenReq req = 2;
+}
+
+message LogicFrontNotificationReadReq {
+  MemberBasic member_basic = 1;
+  FrontNotificationReadReq req = 2;
+}
+
+message LogicFrontUpgradeListReq {
+  MemberBasic member_basic = 1;
+  FrontUpgradeListReq req = 2;
+}

@@ -1,0 +1,269 @@
+syntax = "proto3";
+
+option go_package = "./platform_proto";
+import "header.proto";
+
+service AdminBlindBox {
+  // GET api/admin/blind-box/image/list 取得盲盒圖示
+  rpc BlindBoxImageList(AdminBlindBoxImageListReq) returns (AdminBlindBoxImageListResp);
+
+  // POST api/admin/blind-box/image/create 新增盲盒圖示
+  rpc BlindBoxImageCreate(AdminBlindBoxImageCreateReq) returns (Empty);
+
+  // POST api/admin/blind-box/image/delete 刪除盲盒圖示
+  rpc BlindBoxImageDelete(IdReq) returns (Empty);
+
+  // GET api/admin/blind-box/skin/config
+  // 取得盲盒皮膚設定(盲盒圖示名稱列表、盲盒皮膚品質列表)
+  rpc GetBlindBoxSkinConfig(EmptyReq) returns (GetBlindBoxSkinConfigResp);
+
+  // GET api/admin/blind-box/skin/list 取得盲盒皮膚
+  rpc BlindBoxSkinList(BlindBoxSkinListReq) returns (BlindBoxSkinListResp);
+
+  // POST api/admin/blind-box/skin/create 新增盲盒皮膚
+  rpc BlindBoxSkinCreate(BlindBoxSkinCreateReq) returns (Empty);
+
+  // POST api/admin/blind-box/skin/change 編輯盲盒皮膚
+  rpc BlindBoxSkinChange(BlindBoxSkinChangeReq) returns (Empty);
+
+  // GET api/admin/blind-box/prob/config
+  // 取得盲盒機率群組設定(盲盒皮膚名稱列表、磨損程度)
+  rpc GetBlindBoxProbConfig(EmptyReq) returns (GetBlindBoxProbConfigResp);
+
+  // GET api/admin/blind-box/prob/list 取得盲盒機率群組
+  rpc BlindBoxProbList(BlindBoxProbListReq) returns (BlindBoxProbListResp);
+
+  // POST api/admin/blind-box/prob/create 新增盲盒機率群組
+  rpc BlindBoxProbCreate(BlindBoxProbCreateReq) returns (Empty);
+
+  // POST api/admin/blind-box/prob/change 編輯盲盒機率群組
+  // 每次都會移除原本的BlindBoxSkinProb，重新創建BlindBoxSkinProb
+  rpc BlindBoxProbChange(BlindBoxProbChangeReq) returns (Empty);
+
+  // POST api/admin/blind-box/prob/delete 刪除盲盒機率群組
+  rpc BlindBoxProbDelete(IdReq) returns (Empty);
+
+  // GET api/admin/blind-box/config
+  // 取得盲盒設定(機率群組ID、number、盲盒圖示名稱列表)
+  rpc GetBlindBoxConfig(EmptyReq) returns (GetBlindBoxConfigResp);
+
+  // GET api/admin/blind-box/list 取得盲盒
+  rpc BlindBoxList(BlindBoxListReq) returns (BlindBoxListResp);
+
+  // POST api/admin/blind-box/create 新增盲盒
+  rpc BlindBoxCreate(BlindBoxCreateReq) returns (Empty);
+
+  // POST api/admin/blind-box/change 編輯盲盒
+  rpc BlindBoxChange(BlindBoxChangeReq) returns (Empty);
+
+  // GET api/admin/blind-box/number/config 取得所有盲盒編號
+  rpc BlindBoxNumberConfig(EmptyReq) returns (AdminBlindBoxNumberConfigResp);
+}
+
+message AdminBlindBoxImageListReq {
+  int32 page = 1;       // 當前頁碼
+  int32 page_size = 2;  // 每頁顯示數量
+}
+
+message AdminBlindBoxImageListResp {
+  message BlindBoxImage {
+    int32 id = 1;
+    string name = 2;
+    string url = 3;
+  }
+  Response data = 1;
+  repeated BlindBoxImage items = 2;
+}
+
+message AdminBlindBoxImageCreateReq {
+  message BlindBoxImage {
+    string name = 1;
+    bytes image = 2;
+  }
+  repeated BlindBoxImage items = 1;
+}
+
+message GetBlindBoxSkinConfigResp {
+  message ImageName {
+    int32 id = 1;
+    string name = 2;
+  }
+  repeated ImageName image_names = 1;    // 盲盒圖示名稱列表
+}
+
+message BlindBoxSkinListReq {
+  int32 page = 1;       // 當前頁碼
+  int32 page_size = 2;  // 每頁顯示數量
+  string search = 3;    // 搜尋
+}
+
+message BlindBoxSkinListResp {
+  message BlindBoxSkin {
+    int32 id = 1;
+    int32 number = 2;
+    string name = 3;
+    int32 image_id = 4;
+    string image_name = 5;
+    string image_url = 6;
+    string desc_cn = 7;
+    string product_name = 8;
+    BlindBoxSkinQuality quality = 9;
+    string price = 10;                // 皮膚價格
+    string currency = 11;             // 皮膚幣種
+    string uuid = 12;
+    BlindBoxSkinWearDegree wear_degree = 13;  // 磨損程度
+    int32 group_id = 14;// skin群組
+  }
+  Response data = 1;
+  repeated BlindBoxSkin items = 2;
+}
+
+message BlindBoxSkinCreateReq {
+  message BlindBoxSkin {
+    int32 number = 1;
+    int32 image_id = 2;
+    string name = 3;
+    BlindBoxSkinQuality quality = 4;  // 品質 1, 2, 3, 4, 5, 6, 7
+    string desc_cn = 5;
+    string product_name = 6;
+    string price = 7;                 // 皮膚價格
+//    string currency = 8;              // 皮膚幣種
+    BlindBoxSkinWearDegree wear_degree = 9;  // 磨損程度
+    int32 group_id = 14;// skin群組
+  }
+  repeated BlindBoxSkin items = 1;
+}
+
+message BlindBoxSkinChangeReq {
+  message BlindBoxSkin {
+    int32 id = 1;
+    int32 number = 2;
+    int32 image_id = 3;
+    string name = 4;
+    BlindBoxSkinQuality quality = 5;  // 品質 1, 2, 3, 4, 5, 6, 7
+    string desc_cn = 6;
+    string product_name = 7;
+    string price = 8;                 // 皮膚價格
+//    string currency = 9;              // 皮膚幣種
+    BlindBoxSkinWearDegree wear_degree = 10;  // 磨損程度
+    int32 group_id = 14;// skin群組
+  }
+  repeated BlindBoxSkin items = 1;
+}
+
+message GetBlindBoxProbConfigResp {
+  message Skin {
+    int32 id = 1;
+    int32 number = 2;
+    string name = 3;
+  }
+  repeated Skin skins = 1;  // 盲盒皮膚名稱列表
+}
+
+message BlindBoxProbListReq {
+  int32 page = 1;       // 當前頁碼
+  int32 page_size = 2;  // 每頁顯示數量
+  string search = 3;    // 搜尋
+}
+
+message BlindBoxProbListResp {
+  message BlindBoxSkinProb {
+    int32 id = 1;
+    int32 skin_id = 2;       // 掉落皮膚ID
+    int32 skin_number = 3;   // 掉落皮膚編號
+    int32 weight = 4;        // 掉落權重
+    string skin_name = 5;    // 掉落皮膚名稱
+  }
+  message BlindBoxProb {
+    int32 id = 1;
+    int32 number = 2;
+    string description = 3;
+    repeated BlindBoxSkinProb skin_probs = 4;
+    int32 total_skin_amount = 5;
+    string blind_box_number = 6;  // 使用此掉落机率盲盒
+  }
+  Response data = 1;
+  repeated BlindBoxProb items = 2;
+}
+
+message BlindBoxProbCreateReq {
+  message BlindBoxSkinProb {
+    int32 skin_id = 1;                   // 掉落皮膚ID
+    int32 weight = 2;                    // 掉落權重
+  }
+  int32 number = 1;
+  string description = 2;
+  repeated BlindBoxSkinProb items = 3;
+}
+
+message BlindBoxProbChangeReq {
+  message BlindBoxSkinProb {
+    int32 skin_id = 1;                   // 掉落皮膚ID
+    int32 weight = 2;                    // 掉落權重
+  }
+  int32 id = 1;
+  int32 number = 2;
+  string description = 3;
+  repeated BlindBoxSkinProb items = 4;
+}
+
+message GetBlindBoxConfigResp {
+  message ProbGroup {
+    int32 id = 1;
+    int32 number = 2;
+  }
+
+  message ImageName {
+    int32 id = 1;
+    string name = 2;
+  }
+
+  repeated ProbGroup prob_group = 1;   // 機率群組ID、number
+  repeated ImageName image_names = 2;  // 盲盒圖示名稱列表
+}
+
+message BlindBoxListReq {
+  int32 page = 1;       // 當前頁碼
+  int32 page_size = 2;  // 每頁顯示數量
+  string search = 3;    // 搜尋編號、名稱
+  int32 prob_id = 4;    // 機率群組ID
+}
+
+message BlindBoxListResp {
+  Response data = 1;
+  repeated BlindBox items = 2;
+}
+
+message BlindBoxCreateReq {
+  int32 number = 1;
+  int32 image_id = 2;
+  string name_cn = 3;
+  string name_en = 4;
+  int32 prob_id = 5;
+  string price = 6;      // 盲盒價格
+//  string currency = 7;   // 盲盒幣種
+  repeated BlindBoxTag tags = 8;  // 盲盒TAG(是否允許PVP使用)
+  optional int32 hover_image_id = 9;   // icon2
+}
+
+message BlindBoxChangeReq {
+  int32 id = 1;
+  int32 number = 2;
+  int32 image_id = 3;
+  string name_cn = 4;
+  string name_en = 5;
+  int32 prob_id = 6;
+  string price = 7;      // 盲盒價格
+//  string currency = 8;   // 盲盒幣種
+  repeated BlindBoxTag tags = 9;  // 盲盒TAG(是否允許PVP使用)
+  optional int32 hover_image_id = 10;   // icon2
+}
+
+message AdminBlindBoxNumberConfigResp {
+  message BlindBox {
+    int32 id = 1;
+    int32 number = 2;
+  }
+  Response data = 1;
+  repeated BlindBox blind_boxes = 2;
+}
